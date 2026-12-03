@@ -206,16 +206,25 @@ export function buildDefaultPersona(data) {
   const peakHour = formatHour12(data.commits?.peakHour ?? 22);
   const topRepo = data.topRepos?.[0]?.name || "main";
 
+  const shortLang =
+    topLang === "Jupyter Notebook"
+      ? "Jupyter"
+      : topLang === "Objective-C"
+      ? "Obj-C"
+      : topLang.length > 12
+      ? topLang.split(/\s+/)[0]
+      : topLang;
+
   const archetypeTitle =
     chronotype === "Night Owl"
-      ? `The ${peakHour} ${topLang} Owl`
+      ? `The ${peakHour} ${shortLang} Owl`
       : chronotype === "Early Bird"
-      ? `The Dawn ${topLang} Builder`
+      ? `The Dawn ${shortLang} Builder`
       : streak >= 30
       ? "The Relentless Shipwright"
       : (data.totals?.prReviews || 0) > (data.totals?.pullRequests || 0)
       ? "The PR Guardian"
-      : `The ${topLang} Architect`;
+      : `The ${shortLang} Architect`;
 
   const percentile =
     total >= 2000 ? "Top 2% Consistency" : total >= 1000 ? "Top 5% Builders" : total >= 400 ? "Top 15% Shippers" : "Certified Builder";

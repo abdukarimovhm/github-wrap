@@ -4,10 +4,10 @@
 
 <p align="center">
   <a href="#themes">Themes</a> ·
-  <a href="#install-as-an-agent-skill">Install as Agent Skill</a> ·
-  <a href="#run-via-cli-zero-dependencies">Run via CLI</a> ·
-  <a href="#privacy-first">Privacy</a> ·
-  <a href="#how-it-works">How It Works</a>
+  <a href="#host-it-yourself-web-app--oauth">Host as Web App</a> ·
+  <a href="#install-as-an-agent-skill">Agent Skill</a> ·
+  <a href="#run-via-cli-zero-dependencies">CLI</a> ·
+  <a href="#privacy-first">Privacy</a>
 </p>
 
 ---
@@ -55,6 +55,30 @@ Most GitHub Wrapped web apps force OAuth scopes, hit shared GraphQL rate limits,
 - **Agent-as-Creative-Director (Zero Extra API Keys):** Your coding agent (Antigravity, Claude Code, Cursor, Codex, etc.) reads your extracted telemetry (`wrap-data.json`) and synthesizes a custom **Developer Archetype**, **Coding Aura**, **4 Quarterly Coding Eras**, **Commit Confessions**, a **Year Haiku**, and ready-to-post **X / LinkedIn captions**.
 - **100% Local & Privacy-First:** Uses your existing `gh` CLI session (or `GITHUB_TOKEN`). Never sends private repo names or source code to third-party servers.
 - **Zero `npm install`:** Pure Node 18+ ESM scripts. Generates crisp vector SVGs natively, renders 2x HD PNGs automatically via local headless Chrome/Chromium when available, and includes one-click client-side HD PNG download inside `wrapped.html`.
+
+---
+
+## Host It Yourself (Web App + OAuth)
+
+Deploy `github-wrap` as a public web app so **anyone can enter their GitHub username** (or sign in with GitHub OAuth to include private contributions) and get their interactive 8-slide Story Player, 4-card gallery, and live embeddable README cards.
+
+### Run the Web App Locally
+```bash
+npm start
+# Opens http://localhost:3000
+#   /                         -> Landing page (username input + GitHub OAuth)
+#   /u/<username>             -> Live Profile Hub, Story Player & 4-card gallery
+#   /api/card?user=<username> -> Live SVG embed for GitHub READMEs
+```
+
+### Deploy to Vercel (1 Command, Zero Dependencies)
+```bash
+npx vercel --prod
+```
+Set these environment variables in Vercel / Railway / Render (see [`.env.example`](./.env.example)):
+- **`GITHUB_TOKEN`** *(recommended)* — GitHub PAT (`read:user`) so any public username gets a full 365-day GraphQL contribution heatmap & streak.
+- **`GITHUB_CLIENT_ID`** & **`GITHUB_CLIENT_SECRET`** *(optional)* — enables **"Sign in with GitHub"** OAuth so users can include private contributions (stored in an AES-256-GCM encrypted HTTP-only cookie). Set OAuth callback URL to `https://<your-domain>/api/auth/callback`.
+- **`SESSION_SECRET`** *(recommended with OAuth)* — random 32+ character string for session cookie encryption.
 
 ---
 

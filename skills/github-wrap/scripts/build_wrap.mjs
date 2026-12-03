@@ -39,6 +39,28 @@ function parseArgs(argv) {
   return opts;
 }
 
+export function buildPosterMap(data, persona) {
+  const posterMap = {};
+  for (const spec of THEME_SPECS) {
+    for (const ratioKey of Object.keys(RATIOS)) {
+      const defaultSvg = spec.renderer(data, persona, ratioKey, spec.defaultSwatch || undefined);
+      posterMap[`${spec.name}-${ratioKey}`] = defaultSvg;
+      for (const sw of spec.swatches) {
+        posterMap[`${spec.name}-${sw}-${ratioKey}`] =
+          sw === spec.defaultSwatch ? defaultSvg : spec.renderer(data, persona, ratioKey, sw);
+      }
+    }
+  }
+  return posterMap;
+}
+
+export function renderSingleCard(data, persona, { theme = "bento", ratio = "16x9", swatch = null } = {}) {
+  const spec = THEME_SPECS.find((s) => s.name === theme) || THEME_SPECS[0];
+  const validRatio = RATIOS[ratio] ? ratio : "16x9";
+  const validSwatch = swatch && spec.swatches.includes(swatch) ? swatch : spec.defaultSwatch || undefined;
+  return spec.renderer(data, persona, validRatio, validSwatch);
+}
+
 export function runBuild(opts) {
   if (!opts.data) throw new Error("Missing required --data <wrap-data.json> path.");
   const dataPath = resolve(opts.data);
@@ -60,23 +82,14 @@ export function runBuild(opts) {
     writeFileSync(personaOutPath, JSON.stringify(persona, null, 2) + "\n", "utf8");
   }
 
-  const posterMap = {};
+  const posterMap = buildPosterMap(data, persona);
   const writtenPosters = [];
 
   for (const spec of THEME_SPECS) {
     for (const ratioKey of Object.keys(RATIOS)) {
-      const defaultSvg = spec.renderer(data, persona, ratioKey, spec.defaultSwatch || undefined);
-      posterMap[`${spec.name}-${ratioKey}`] = defaultSvg;
-
       const svgFile = resolve(postersDir, `poster-${spec.name}-${ratioKey}.svg`);
-      writeFileSync(svgFile, defaultSvg, "utf8");
+      writeFileSync(svgFile, posterMap[`${spec.name}-${ratioKey}`], "utf8");
       writtenPosters.push(svgFile);
-
-      // Generate live swatch variants for the interactive gallery
-      for (const sw of spec.swatches) {
-        posterMap[`${spec.name}-${sw}-${ratioKey}`] =
-          sw === spec.defaultSwatch ? defaultSvg : spec.renderer(data, persona, ratioKey, sw);
-      }
     }
   }
 

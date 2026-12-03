@@ -1,8 +1,10 @@
 /**
  * Generates the self-contained Neo-Brutalist Profile Hub + 4-Card Gallery
- * (with per-card live color swatches, global 4:5 / 9:16 / 16:9 ratio toggle,
- * 2x HD PNG & SVG download, X/LinkedIn/README copy bar) + Fullscreen 8-Slide
- * Spotify-style Story Player Modal.
+ * + Fullscreen Kinetic 8-Slide Spotify-style Story Player (each slide has its own
+ * full-bleed color world, film-grain print texture, animated count-ups, tilted zine
+ * stickers, rubber-stamp slam, auto-advance progress bars, and canvas confetti finale).
+ *
+ * Works both statically (local wrapped.html) and dynamically (hosted web app at /u/:username).
  */
 
 import { esc, fmtNum, formatDateShort, formatHour12 } from "./posters/shared.mjs";
@@ -18,7 +20,12 @@ function compactNum(n) {
   return fmtNum(num);
 }
 
-export function renderWrappedHtml(data, persona, posterMap) {
+export function renderWrappedHtml(data, persona, posterMap, options = {}) {
+  const hosted = Boolean(options.hosted);
+  const baseUrl = (options.baseUrl || "").replace(/\/$/, "");
+  const authEnabled = Boolean(options.authEnabled);
+  const viewerLogin = options.viewerLogin || null;
+
   const user = data.user;
   const totals = data.totals;
   const cal = data.calendar;
@@ -33,13 +40,13 @@ export function renderWrappedHtml(data, persona, posterMap) {
 
   const maxWeekday = Math.max(1, ...(cal.weekdays || []).map((d) => d.count));
   const weekdayBarsHtml = (cal.weekdays || [])
-    .map((d) => {
-      const pct = Math.max(8, Math.round((d.count / maxWeekday) * 100));
+    .map((d, i) => {
+      const pct = Math.max(10, Math.round((d.count / maxWeekday) * 100));
       const isPeak = d.day === cal.busiestWeekday?.day;
       return `
-      <div class="bar-col ${isPeak ? "is-peak" : ""}">
+      <div class="bar-col ${isPeak ? "is-peak" : ""}" style="--d:${i * 55}ms">
         <div class="bar-track"><div class="bar-fill" style="--h:${pct}%"></div></div>
-        <span class="bar-lbl">${esc(d.day)}</span>
+        <span class="bar-lbl">${esc(d.day.toUpperCase())}</span>
       </div>`;
     })
     .join("");
@@ -48,9 +55,9 @@ export function renderWrappedHtml(data, persona, posterMap) {
   const maxHour = Math.max(1, ...hourly.map((h) => h.count));
   const hourlyBarsHtml = hourly
     .map((h) => {
-      const pct = Math.max(6, Math.round((h.count / maxHour) * 100));
+      const pct = Math.max(8, Math.round((h.count / maxHour) * 100));
       const isPeak = h.hour === commits.peakHour;
-      return `<div class="hour-bar ${isPeak ? "is-peak" : ""}" style="height:${pct}%" title="${String(h.hour).padStart(2, "0")}:00 — ${h.count} commits"></div>`;
+      return `<div class="hour-bar ${isPeak ? "is-peak" : ""}" style="--h:${pct}%" title="${String(h.hour).padStart(2, "0")}:00 — ${h.count} commits"></div>`;
     })
     .join("");
 
@@ -75,25 +82,51 @@ export function renderWrappedHtml(data, persona, posterMap) {
     })
     .join("");
 
+  const langColors = ["#C8FF2E", "#0A0A0C", "#C4A7FF", "#FF6B1A", "#2A52FF", "#FFFFFF"];
   const languagesHtml = (data.languages || [])
-    .slice(0, 6)
-    .map(
-      (l) => `
-      <div class="lang-row">
-        <div class="lang-head">
-          <span class="lang-name"><i class="dot" style="background:${esc(l.color)}"></i>${esc(l.name)}</span>
-          <span class="lang-meta">${l.repos} repos · <strong>${l.percent}%</strong></span>
+    .slice(0, 5)
+    .map((l, idx) => {
+      const barFill = langColors[idx % langColors.length];
+      const darkText = barFill === "#C8FF2E" || barFill === "#C4A7FF" || barFill === "#FFFFFF";
+      return `
+      <div class="brut-lang-row" style="--d:${idx * 90}ms">
+        <div class="brut-lang-head">
+          <span class="brut-lang-name"><span class="rank-tag">#${idx + 1}</span> ${esc(l.name)}</span>
+          <span class="brut-lang-pct">${l.percent}%</span>
         </div>
-        <div class="lang-track"><div class="lang-fill" style="width:${l.percent}%; background:${esc(l.color)}"></div></div>
+        <div class="brut-lang-track">
+          <div class="brut-lang-fill" style="--w:${Math.max(8, l.percent)}%; background:${barFill}; color:${darkText ? "#0A0A0C" : "#FFFFFF"}">
+            ${l.repos} repo${l.repos === 1 ? "" : "s"}
+          </div>
+        </div>
+      </div>`;
+    })
+    .join("");
+
+  const eraPalette = ["#C8FF2E", "#FF45A8", "#C4A7FF", "#FF6B1A"];
+  const eraTilts = ["-1.4deg", "1.3deg", "0.9deg", "-1.2deg"];
+  const storyErasHtml = (persona.eras || [])
+    .slice(0, 4)
+    .map(
+      (e, i) => `
+      <div class="zine-era" style="--tilt:${eraTilts[i % 4]}; --d:${i * 110}ms; --accent:${eraPalette[i % 4]}">
+        <div class="zine-tape"></div>
+        <div class="zine-top">
+          <span class="zine-q">${esc(e.quarter)} // ${esc(e.months)}</span>
+          <span class="zine-lang">${esc(e.dominantLang)}</span>
+        </div>
+        <h3>${esc(e.title)}</h3>
+        <p>${esc(e.vibe)}</p>
+        <div class="zine-repo">↳ ${esc(e.anchorRepo)}</div>
       </div>`
     )
     .join("");
 
-  const erasHtml = (persona.eras || [])
+  const hubErasHtml = (persona.eras || [])
     .slice(0, 4)
     .map(
       (e, i) => `
-      <div class="era-card era-c${i}">
+      <div class="era-card" style="--accent:${eraPalette[i % 4]}">
         <div class="era-top">
           <span>${esc(e.quarter)} · ${esc(e.months)}</span>
           <span>${esc(e.dominantLang)}</span>
@@ -105,36 +138,38 @@ export function renderWrappedHtml(data, persona, posterMap) {
     )
     .join("");
 
-  const reposHtml = (data.topRepos || [])
+  const lineupReposHtml = (data.topRepos || [])
     .slice(0, 5)
     .map(
       (r, i) => `
-      <div class="repo-row">
-        <div class="repo-rank">0${i + 1}</div>
-        <div class="repo-main">
-          <div class="repo-name">${esc(r.name)} ${r.isPrivate ? '<span class="pill-mini">PRIVATE</span>' : ""}</div>
-          <div class="repo-desc">${esc(r.description || r.language)}</div>
+      <div class="lineup-row ${i === 0 ? "headliner" : ""}" style="--d:${i * 90}ms">
+        <div class="lineup-rank">0${i + 1}</div>
+        <div class="lineup-main">
+          <div class="lineup-name">${esc(r.name)} ${r.isPrivate ? '<span class="lineup-priv">STEALTH</span>' : ""}</div>
+          <div class="lineup-meta">${esc(r.language)}${r.stars > 0 ? ` · ★ ${fmtNum(r.stars)}` : ""}${r.description ? ` — ${esc(r.description.slice(0, 52))}` : ""}</div>
         </div>
-        <div class="repo-stats">
-          <div class="repo-cmts">${fmtNum(r.commits)} cmts</div>
-          <div class="repo-sub">${esc(r.language)}${r.stars > 0 ? ` · ★ ${fmtNum(r.stars)}` : ""}</div>
-        </div>
+        <div class="lineup-badge">${fmtNum(r.commits)} CMTS</div>
       </div>`
     )
     .join("");
 
-  const awardsHtml = (persona.superlatives || [])
+  const dossierAwardsHtml = (persona.superlatives || [])
     .slice(0, 3)
     .map(
-      (s) => `
-      <div class="award-card">
-        <span class="award-lbl">${esc(s.label)}</span>
-        <div class="award-val">${esc(s.value)}</div>
+      (s, i) => `
+      <div class="dossier-item" style="--d:${i * 100}ms">
+        <span class="dossier-tag">${esc(s.label)}</span>
+        <div class="dossier-val">${esc(s.value)}</div>
       </div>`
     )
     .join("");
 
-  const readmeSnippet = `[![@${user.login}'s GitHub Wrap ${year}](./posters/poster-bento-16x9.png)](https://github.com/${user.login})`;
+  const cardUrl = hosted && baseUrl
+    ? `${baseUrl}/api/card?user=${encodeURIComponent(user.login)}&theme=bento&ratio=16x9&year=${year}`
+    : `./posters/poster-bento-16x9.png`;
+
+  const readmeSnippet = `[![@${user.login}'s GitHub Wrap ${year}](${cardUrl})](${hosted && baseUrl ? `${baseUrl}/u/${encodeURIComponent(user.login)}` : `https://github.com/${user.login}`})`;
+  const htmlSnippet = `<a href="${hosted && baseUrl ? `${baseUrl}/u/${encodeURIComponent(user.login)}` : `https://github.com/${user.login}`}"><img src="${cardUrl}" alt="@${user.login}'s GitHub Wrap ${year}" width="800" /></a>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -157,6 +192,7 @@ export function renderWrappedHtml(data, persona, posterMap) {
       --orange: #FF6B1A;
       --blue: #2A52FF;
       --green: #22C55E;
+      --red: #E63B2E;
       --font-black: 'Archivo Black', 'Space Grotesk', system-ui, sans-serif;
       --font-display: 'Space Grotesk', system-ui, sans-serif;
       --font-sans: 'Inter', system-ui, sans-serif;
@@ -191,6 +227,8 @@ export function renderWrappedHtml(data, persona, posterMap) {
       font-family: var(--font-display);
       font-weight: 800;
       font-size: 16px;
+      text-decoration: none;
+      color: var(--ink);
     }
 
     .brand-badge {
@@ -203,7 +241,7 @@ export function renderWrappedHtml(data, persona, posterMap) {
       display: grid;
       place-items: center;
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
     }
 
@@ -267,12 +305,7 @@ export function renderWrappedHtml(data, persona, posterMap) {
       margin-bottom: 14px;
     }
 
-    .hero-meta {
-      font-size: 17px;
-      color: var(--muted);
-      font-weight: 500;
-      margin-bottom: 28px;
-    }
+    .hero-meta { font-size: 17px; color: var(--muted); font-weight: 500; margin-bottom: 28px; }
 
     /* 4 Candy Neo-Brutalist KPI Tiles */
     .candy-kpis {
@@ -283,10 +316,7 @@ export function renderWrappedHtml(data, persona, posterMap) {
       margin-bottom: 30px;
       width: 100%;
     }
-
-    @media (max-width: 680px) {
-      .candy-kpis { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
-    }
+    @media (max-width: 680px) { .candy-kpis { grid-template-columns: repeat(2, minmax(130px, 1fr)); } }
 
     .candy-tile {
       border: 2px solid var(--ink);
@@ -301,28 +331,11 @@ export function renderWrappedHtml(data, persona, posterMap) {
     .candy-tile.pink { background: var(--pink); }
     .candy-tile.lavender { background: var(--lavender); }
     .candy-tile.orange { background: var(--orange); }
-
-    .candy-val {
-      font-family: var(--font-black);
-      font-size: 2.1rem;
-      line-height: 1;
-      letter-spacing: -0.04em;
-      color: var(--ink);
-    }
-
-    .candy-lbl {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      margin-top: 8px;
-      color: var(--ink);
-      opacity: 0.78;
-    }
+    .candy-val { font-family: var(--font-black); font-size: 2.1rem; line-height: 1; letter-spacing: -0.04em; color: var(--ink); }
+    .candy-lbl { font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; margin-top: 8px; color: var(--ink); opacity: 0.78; }
 
     /* Dual Pill CTAs */
     .cta-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-
     .pill-btn {
       font-family: var(--font-display);
       font-size: 15px;
@@ -342,435 +355,581 @@ export function renderWrappedHtml(data, persona, posterMap) {
     .pill-btn.outline { background: transparent; color: var(--ink); }
 
     /* Section Headers */
-    .section {
-      max-width: 1240px;
-      margin: 0 auto 84px;
-      padding: 0 24px;
-    }
+    .section { max-width: 1240px; margin: 0 auto 84px; padding: 0 24px; }
+    .section-head { text-align: center; margin-bottom: 28px; }
+    .section-head h2 { font-family: var(--font-black); font-size: clamp(2rem, 4.4vw, 3.1rem); letter-spacing: -0.03em; margin-bottom: 8px; }
+    .section-head p { color: var(--muted); font-size: 16px; max-width: 540px; margin: 0 auto; }
 
-    .section-head {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .section-head h2 {
-      font-family: var(--font-black);
-      font-size: clamp(2rem, 4.4vw, 3.1rem);
-      letter-spacing: -0.03em;
-      margin-bottom: 8px;
-    }
-
-    .section-head p {
-      color: var(--muted);
-      font-size: 16px;
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    /* Aspect Ratio Switcher */
-    .ratio-switcher {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .ratio-pill {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 800;
-      padding: 10px 20px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      background: transparent;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
+    .ratio-switcher { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .ratio-pill { font-family: var(--font-display); font-size: 14px; font-weight: 800; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
     .ratio-pill.active { background: var(--ink); color: #FFFFFF; }
     .ratio-pill span { font-family: var(--font-mono); font-size: 12px; opacity: 0.7; margin-left: 4px; }
-    .ratio-caption {
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 28px;
-    }
+    .ratio-caption { text-align: center; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); margin-bottom: 28px; }
 
     /* 4-Card Gallery */
-    .card-gallery {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 20px;
-      align-items: start;
-    }
-
+    .card-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: start; }
     @media (max-width: 1080px) { .card-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) { .card-gallery { grid-template-columns: 1fr; } }
 
-    .gallery-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .card-preview {
-      width: 100%;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 2px solid var(--ink);
-      box-shadow: 5px 5px 0 var(--ink);
-      background: #0A0A0C;
-      cursor: pointer;
-      transition: transform 0.16s ease;
-    }
+    .gallery-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .card-preview { width: 100%; border-radius: 20px; overflow: hidden; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: #0A0A0C; cursor: pointer; transition: transform 0.16s ease; }
     .card-preview:hover { transform: translateY(-3px); }
     .card-preview svg { display: block; width: 100%; height: auto; }
-
-    .card-label {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
+    .card-label { font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
     .swatches { display: flex; gap: 8px; align-items: center; min-height: 28px; }
-    .swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.15s ease;
-    }
+    .swatch { width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--ink); cursor: pointer; transition: transform 0.15s ease; }
     .swatch:hover { transform: scale(1.12); }
     .swatch.active { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4.5px var(--ink); }
-
     .card-actions { display: flex; gap: 8px; width: 100%; }
-    .dl-btn {
-      flex: 1;
-      font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 800;
-      padding: 11px 14px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      background: var(--ink);
-      color: var(--lime);
-      cursor: pointer;
-    }
-    .dl-btn.secondary {
-      flex: 0 0 auto;
-      background: transparent;
-      color: var(--ink);
-      padding: 11px 14px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
+    .dl-btn { flex: 1; font-family: var(--font-display); font-size: 13.5px; font-weight: 800; padding: 11px 14px; border-radius: 999px; border: 2px solid var(--ink); background: var(--ink); color: var(--lime); cursor: pointer; }
+    .dl-btn.secondary { flex: 0 0 auto; background: transparent; color: var(--ink); padding: 11px 14px; font-family: var(--font-mono); font-size: 12px; }
 
-    /* Embed / Share Section */
-    .embed-box {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .wide-preview {
-      width: 100%;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 2.5px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink);
-      background: #0A0A0C;
-    }
+    /* Embed / Share */
+    .embed-box { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .wide-preview { width: 100%; border-radius: 22px; overflow: hidden; border: 2.5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: #0A0A0C; }
     .wide-preview svg { display: block; width: 100%; height: auto; }
-
     .snippet-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .tab-pill {
-      font-family: var(--font-display);
-      font-size: 13.5px;
-      font-weight: 800;
-      padding: 8px 18px;
-      border-radius: 999px;
-      border: 2px solid var(--ink);
-      background: transparent;
-      color: var(--ink);
-      cursor: pointer;
-    }
+    .tab-pill { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
     .tab-pill.active { background: var(--ink); color: #FFFFFF; }
+    .code-pill { width: 100%; background: var(--ink); color: #E4E4EA; border-radius: 999px; padding: 8px 8px 8px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .code-pill code { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .copy-pill { flex-shrink: 0; font-family: var(--font-display); font-size: 14px; font-weight: 800; background: var(--lime); color: var(--ink); border: none; border-radius: 999px; padding: 10px 22px; cursor: pointer; }
 
-    .code-pill {
-      width: 100%;
-      background: var(--ink);
-      color: #E4E4EA;
-      border-radius: 999px;
-      padding: 8px 8px 8px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .code-pill code {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .copy-pill {
-      flex-shrink: 0;
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 800;
-      background: var(--lime);
-      color: var(--ink);
-      border: none;
-      border-radius: 999px;
-      padding: 10px 22px;
-      cursor: pointer;
-    }
-
-    /* Editorial Summary Table + AI Eras */
-    .summary-grid {
-      max-width: 920px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 48px;
-    }
-
+    /* Summary Table & Eras */
+    .summary-grid { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px; }
     .stat-table { border-top: 2px solid var(--ink); }
-    .stat-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 16px;
-      padding: 15px 4px;
-      border-bottom: 1px solid var(--rule);
-      font-size: 16px;
-    }
+    .stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 15px 4px; border-bottom: 1px solid var(--rule); font-size: 16px; }
     .stat-row .k { color: var(--muted); font-weight: 600; }
     .stat-row .v { font-weight: 800; text-align: right; font-family: var(--font-display); }
-
-    .eras-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .eras-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 680px) { .eras-grid { grid-template-columns: 1fr; } }
-
-    .era-card {
-      border: 2px solid var(--ink);
-      border-radius: 18px;
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 18px 20px;
-      background: #FFFFFF;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .era-card { border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 18px 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 8px; border-top: 8px solid var(--accent); }
     .era-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--muted); }
     .era-card h3 { font-family: var(--font-black); font-size: 1.2rem; }
     .era-card p { font-size: 14px; color: var(--muted); }
     .era-repo { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--blue); }
 
-    .haiku-banner {
+    /* Viral Conversion Banner */
+    .cta-banner {
       background: var(--ink);
       color: #FFFFFF;
-      border-radius: 26px;
-      padding: 36px 28px;
+      padding: 68px 24px;
       text-align: center;
+      margin-top: 32px;
+    }
+    .cta-banner .eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--lime); letter-spacing: 0.18em; margin-bottom: 12px; }
+    .cta-banner h2 { font-family: var(--font-black); font-size: clamp(2rem, 5vw, 3.3rem); letter-spacing: -0.03em; margin-bottom: 24px; }
+    .unwrap-form {
+      max-width: 520px;
+      margin: 0 auto 18px;
+      background: #FFFFFF;
+      border-radius: 999px;
+      padding: 6px 6px 6px 22px;
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       align-items: center;
     }
-    .haiku-banner .eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--lime); letter-spacing: 0.16em; }
-    .haiku-banner .lines { font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 1.8rem); font-weight: 700; line-height: 1.45; }
-    .haiku-banner .roast { font-family: var(--font-mono); font-size: 13.5px; color: #A8A8BC; max-width: 640px; }
+    .unwrap-form input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+    }
+    .unwrap-form button {
+      border: none;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--lime);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 13px 22px;
+      cursor: pointer;
+    }
+    .auth-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lime);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
 
-    /* Fullscreen Story Modal */
+    /* ============================================================
+       FULLSCREEN KINETIC 8-SLIDE SPOTIFY-STYLE STORY PLAYER
+       Each slide has its OWN bold full-bleed color world & motion!
+       ============================================================ */
     .story-modal {
       position: fixed;
       inset: 0;
-      background: #09090D;
-      color: #FFFFFF;
-      z-index: 100;
+      background: #060608;
+      z-index: 150;
       display: none;
-      flex-direction: column;
-      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .story-modal.open { display: flex; }
 
-    .story-inner {
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      flex: 1;
+    .story-shell {
+      position: relative;
+      width: min(520px, 100%);
+      height: min(860px, calc(100vh - 32px));
+      border-radius: 34px;
+      overflow: hidden;
+      border: 3px solid rgba(255,255,255,0.18);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78);
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      min-height: 0;
+      background: #0A0A0C;
+      user-select: none;
     }
 
-    .story-top { display: flex; align-items: center; gap: 14px; }
-    .progress-bar { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-    .prog-seg { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.22); cursor: pointer; overflow: hidden; }
-    .prog-seg .fill { width: 0%; height: 100%; background: var(--lime); transition: width 0.3s ease; }
-    .prog-seg.done .fill, .prog-seg.active .fill { width: 100%; }
+    @media (max-width: 560px) {
+      .story-modal { padding: 0; }
+      .story-shell { width: 100%; height: 100vh; border-radius: 0; border: none; }
+    }
 
-    .close-story {
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.2);
+    /* Subtle risograph / film grain overlay across the whole story stage */
+    .story-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0.085;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Floating Top Story Chrome */
+    .story-chrome {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 16px 18px 10px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, transparent 100%);
+    }
+
+    .progress-bar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+    .prog-seg { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.28); overflow: hidden; cursor: pointer; }
+    .prog-seg .fill { height: 100%; width: 0%; background: #FFFFFF; border-radius: 99px; }
+    .prog-seg.done .fill { width: 100%; transition: none; }
+    .prog-seg.active .fill { width: 100%; transition: width 6.5s linear; }
+    .story-shell.paused .prog-seg.active .fill { transition: none; }
+
+    .chrome-row { display: flex; justify-content: space-between; align-items: center; }
+    .chrome-user {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+      color: #FFFFFF; text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    }
+    .chrome-btns { display: flex; gap: 6px; }
+    .chrome-btn {
+      background: rgba(10, 10, 12, 0.52);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255,255,255,0.28);
       color: #FFFFFF;
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 7px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
       cursor: pointer;
     }
 
+    /* Tap Zones (Left / Right) */
+    .tap-zone {
+      position: absolute;
+      top: 72px;
+      bottom: 78px;
+      width: 24%;
+      z-index: 35;
+      cursor: pointer;
+    }
+    .tap-zone.left { left: 0; }
+    .tap-zone.right { right: 0; }
+
+    /* Story Slides Base */
     .slide {
+      position: relative;
       display: none;
       flex: 1;
-      background: #13131C;
-      border: 1.5px solid rgba(255,255,255,0.12);
-      border-radius: 28px;
-      padding: 34px 36px;
-      overflow-y: auto;
-      animation: fadeSlide 0.35s ease;
-    }
-    .slide.active { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
-    @keyframes fadeSlide { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-
-    .s-eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 800; letter-spacing: 0.16em; color: var(--lime); }
-    .s-title { font-family: var(--font-black); font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -0.03em; margin-top: 8px; }
-    .s-lead { color: #B4B4CC; font-size: 17px; max-width: 640px; margin-top: 8px; }
-    .s-giant { font-family: var(--font-black); font-size: clamp(4.2rem, 12vw, 8rem); line-height: 0.94; color: var(--lime); letter-spacing: -0.05em; }
-
-    .s-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-    .s-kpi { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 16px; }
-    .s-kpi .kl { font-family: var(--font-mono); font-size: 11px; color: #9A9AB4; font-weight: 700; }
-    .s-kpi .kv { font-family: var(--font-black); font-size: 1.9rem; margin-top: 4px; }
-    .s-kpi .ks { font-family: var(--font-mono); font-size: 12px; color: #9A9AB4; margin-top: 4px; }
-
-    .hm-wrap {
-      display: grid; grid-template-columns: repeat(52, minmax(0, 1fr)); gap: 3px;
-      padding: 14px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-    }
-    .hm-col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
-    .hm-cell { aspect-ratio: 1; border-radius: 2px; min-width: 5px; }
-    .hm-cell.l0 { background: #191E1A; }
-    .hm-cell.l1 { background: #144D29; }
-    .hm-cell.l2 { background: #1F8A44; }
-    .hm-cell.l3 { background: #2DD45B; }
-    .hm-cell.l4 { background: #C8FF2E; }
-
-    .rhythm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 700px) { .rhythm-grid { grid-template-columns: 1fr; } }
-    .chart-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 16px; }
-    .weekday-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 108px; align-items: end; margin-top: 10px; }
-    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; gap: 6px; }
-    .bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
-    .bar-fill { width: 100%; height: var(--h); border-radius: 6px; background: rgba(255,255,255,0.28); }
-    .bar-col.is-peak .bar-fill { background: var(--lime); }
-    .bar-lbl { font-family: var(--font-mono); font-size: 11px; color: #9A9AB4; font-weight: 700; }
-    .hourly-bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; height: 96px; align-items: end; margin-top: 12px; }
-    .hour-bar { border-radius: 3px 3px 0 0; background: #00F5D4; opacity: 0.4; }
-    .hour-bar.is-peak { background: var(--pink); opacity: 1; }
-
-    .lang-list { display: flex; flex-direction: column; gap: 14px; }
-    .lang-head { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 6px; }
-    .lang-name { font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .lang-name .dot { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
-    .lang-meta { font-family: var(--font-mono); font-size: 13px; color: #A8A8C0; }
-    .lang-track { height: 14px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
-    .lang-fill { height: 100%; border-radius: 99px; }
-
-    .repo-list { display: flex; flex-direction: column; gap: 10px; }
-    .repo-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
-    .repo-rank { font-family: var(--font-mono); font-weight: 800; color: var(--lime); min-width: 30px; }
-    .repo-main { flex: 1; min-width: 0; }
-    .repo-name { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; }
-    .repo-desc { font-size: 13px; color: #9A9AB4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .repo-stats { text-align: right; font-family: var(--font-mono); }
-    .repo-cmts { font-weight: 800; color: var(--lime); font-size: 14px; }
-    .repo-sub { font-size: 12px; color: #9A9AB4; }
-    .pill-mini { font-family: var(--font-mono); font-size: 10px; padding: 2px 6px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.25); color: #B4B4CC; }
-
-    .awards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .award-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 16px; }
-    .award-lbl { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--pink); letter-spacing: 0.12em; }
-    .award-val { margin-top: 6px; font-weight: 600; font-size: 15px; }
-
-    .story-nav { display: flex; justify-content: space-between; align-items: center; }
-    .s-btn {
-      font-family: var(--font-mono); font-size: 13px; font-weight: 800;
-      padding: 10px 20px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.22);
-      background: transparent; color: #FFFFFF; cursor: pointer;
-    }
-    .s-btn.primary { background: var(--lime); color: var(--ink); border-color: transparent; }
-
-    .site-footer {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 24px;
-      border-top: 1px solid var(--rule);
-      display: flex;
+      padding: 78px 26px 86px;
+      overflow: hidden;
+      flex-direction: column;
       justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
+    }
+    .slide.active { display: flex; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(28px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes slamSticker {
+      0% { opacity: 0; transform: scale(1.7) rotate(-14deg); }
+      70% { opacity: 1; transform: scale(0.96) rotate(-4deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-5deg); }
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(16px, -22px) scale(1.08); }
+    }
+    @keyframes riseBar {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes growX {
+      from { width: 0%; }
+      to { width: var(--w); }
     }
 
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(24px);
+    .anim-pop { opacity: 0; animation: popIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; animation-delay: var(--d, 0ms); }
+
+    /* ---- SLIDE 1: ACID LIME KINETIC MARQUEE OPENER ---- */
+    .slide-s1 {
+      background: var(--lime);
+      color: var(--ink);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+    .marquee-band {
+      position: absolute;
+      left: -20%;
+      width: 140%;
       background: var(--ink);
       color: var(--lime);
-      border: 2px solid var(--lime);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 800;
-      padding: 10px 22px;
-      border-radius: 999px;
-      opacity: 0;
+      font-family: var(--font-black);
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      padding: 8px 0;
+      overflow: hidden;
+      white-space: nowrap;
       pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 200;
     }
+    .marquee-band.top { top: 88px; transform: rotate(-4deg); }
+    .marquee-band.bottom { bottom: 92px; transform: rotate(-4deg); background: var(--pink); color: #FFFFFF; }
+    .marquee-track { display: inline-block; animation: marqueeScroll 14s linear infinite; }
+    .s1-avatar {
+      width: 122px; height: 122px; border-radius: 30px;
+      border: 3.5px solid var(--ink); box-shadow: 7px 7px 0 var(--ink);
+      overflow: hidden; background: var(--ink); transform: rotate(-3deg);
+    }
+    .s1-title { font-family: var(--font-black); font-size: clamp(2.5rem, 9vw, 3.6rem); line-height: 0.96; letter-spacing: -0.04em; }
+    .s1-sticker {
+      display: inline-block; background: var(--ink); color: var(--lime);
+      font-family: var(--font-mono); font-size: 13px; font-weight: 800;
+      padding: 8px 18px; border-radius: 999px; transform: rotate(2deg);
+      box-shadow: 4px 4px 0 var(--pink);
+    }
+    .s1-lead { font-family: var(--font-display); font-size: 18px; font-weight: 700; max-width: 380px; line-height: 1.3; }
+
+    /* ---- SLIDE 2: INK × NEON SLAM COUNTER + FLYING CANDY STICKERS ---- */
+    .slide-s2 {
+      background: #0A0A0D;
+      color: #FFFFFF;
+    }
+    .bg-watermark {
+      position: absolute;
+      right: -24px;
+      top: 60px;
+      font-family: var(--font-black);
+      font-size: 210px;
+      line-height: 0.85;
+      color: rgba(200, 255, 46, 0.06);
+      pointer-events: none;
+      letter-spacing: -0.06em;
+    }
+    .s2-giant {
+      font-family: var(--font-black);
+      font-size: clamp(4.6rem, 17vw, 6.8rem);
+      line-height: 0.88;
+      letter-spacing: -0.06em;
+      color: var(--lime);
+      margin-top: 8px;
+    }
+    .s2-sub { font-family: var(--font-black); font-size: 1.85rem; line-height: 1.05; letter-spacing: -0.03em; margin-top: 8px; }
+    .sticker-deck {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .pop-tile {
+      border: 2.5px solid #0A0A0C;
+      border-radius: 22px;
+      padding: 16px;
+      color: var(--ink);
+      box-shadow: 5px 5px 0 rgba(255,255,255,0.16);
+      transform: rotate(var(--r, 0deg));
+    }
+    .pop-tile .pl { font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; opacity: 0.72; letter-spacing: 0.1em; }
+    .pop-tile .pv { font-family: var(--font-black); font-size: 2rem; line-height: 1; margin-top: 6px; letter-spacing: -0.04em; }
+    .pop-tile .ps { font-family: var(--font-mono); font-size: 11px; font-weight: 700; margin-top: 6px; opacity: 0.82; }
+
+    /* ---- SLIDE 3: ELECTRIC TANGERINE CODING RHYTHM ---- */
+    .slide-s3 {
+      background: var(--orange);
+      color: var(--ink);
+    }
+    .s3-clock-badge {
+      display: inline-flex; align-items: baseline; gap: 10px;
+      background: var(--ink); color: var(--lime);
+      padding: 10px 20px; border-radius: 18px;
+      box-shadow: 5px 5px 0 #FFFFFF;
+      transform: rotate(-2deg);
+      margin-top: 10px;
+    }
+    .s3-clock-badge strong { font-family: var(--font-black); font-size: 2.6rem; letter-spacing: -0.04em; }
+    .s3-clock-badge span { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: #FFFFFF; }
+    .s3-panel {
+      background: #FFFBF2;
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 14px;
+    }
+    .s3-panel-lbl { font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; margin-bottom: 8px; }
+    .hm-wrap { display: grid; grid-template-columns: repeat(52, minmax(0, 1fr)); gap: 2px; }
+    .hm-col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 2px; }
+    .hm-cell { aspect-ratio: 1; border-radius: 1.5px; }
+    .hm-cell.l0 { background: #E9E2D4; }
+    .hm-cell.l1 { background: #FFB07C; }
+    .hm-cell.l2 { background: #FF7828; }
+    .hm-cell.l3 { background: #D9381E; }
+    .hm-cell.l4 { background: #0A0A0C; }
+    .weekday-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 94px; align-items: end; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; gap: 4px; }
+    .bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+    .bar-fill { width: 100%; height: var(--h); border-radius: 6px; background: rgba(10,10,12,0.22); transform-origin: bottom; animation: riseBar 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; animation-delay: var(--d, 0ms); }
+    .bar-col.is-peak .bar-fill { background: var(--ink); }
+    .bar-lbl { font-family: var(--font-mono); font-size: 10px; font-weight: 800; }
+    .hourly-bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 64px; align-items: end; }
+    .hour-bar { height: var(--h); border-radius: 2px 2px 0 0; background: rgba(10,10,12,0.25); transform-origin: bottom; animation: riseBar 0.55s ease forwards; }
+    .hour-bar.is-peak { background: var(--pink); }
+
+    /* ---- SLIDE 4: HOT PINK BRUTALIST LANGUAGE DNA ---- */
+    .slide-s4 {
+      background: var(--pink);
+      color: var(--ink);
+    }
+    .s4-hero { font-family: var(--font-black); font-size: clamp(2.1rem, 8vw, 3.1rem); line-height: 0.96; letter-spacing: -0.04em; margin-top: 8px; }
+    .brut-lang-list { display: flex; flex-direction: column; gap: 12px; }
+    .brut-lang-row { opacity: 0; animation: popIn 0.45s ease forwards; animation-delay: var(--d, 0ms); }
+    .brut-lang-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; font-family: var(--font-display); font-weight: 800; font-size: 16px; }
+    .rank-tag { font-family: var(--font-mono); font-size: 12px; background: var(--ink); color: var(--lime); padding: 2px 7px; border-radius: 6px; margin-right: 4px; }
+    .brut-lang-pct { font-family: var(--font-black); font-size: 20px; }
+    .brut-lang-track { height: 34px; background: rgba(10,10,12,0.16); border: 2.5px solid var(--ink); border-radius: 12px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink); }
+    .brut-lang-fill { height: 100%; width: var(--w); display: flex; align-items: center; padding-left: 12px; font-family: var(--font-mono); font-size: 11px; font-weight: 800; white-space: nowrap; animation: growX 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* ---- SLIDE 5: RISOGRAPH ZINE ERAS ---- */
+    .slide-s5 {
+      background: #F4EFE6;
+      color: var(--ink);
+    }
+    .zine-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .zine-era {
+      position: relative;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-top: 10px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px 13px 12px;
+      box-shadow: 4px 4px 0 var(--ink);
+      transform: rotate(var(--tilt));
+      opacity: 0;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation-delay: var(--d, 0ms);
+    }
+    .zine-tape {
+      position: absolute; top: -15px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+      width: 44px; height: 12px; background: rgba(200, 255, 46, 0.72); border: 1px solid rgba(10,10,12,0.2);
+    }
+    .zine-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; color: var(--muted); }
+    .zine-era h3 { font-family: var(--font-black); font-size: 1rem; line-height: 1.1; margin: 6px 0 4px; }
+    .zine-era p { font-size: 12px; color: #3C3A34; line-height: 1.32; }
+    .zine-repo { font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: var(--blue); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---- SLIDE 6: COMMIT GREEN FESTIVAL LINEUP ---- */
+    .slide-s6 {
+      background: var(--green);
+      color: var(--ink);
+    }
+    .lineup-list { display: flex; flex-direction: column; gap: 10px; }
+    .lineup-row {
+      display: flex; align-items: center; gap: 12px;
+      background: #FFFFFF; border: 2.5px solid var(--ink); border-radius: 16px;
+      box-shadow: 4px 4px 0 var(--ink); padding: 12px 14px;
+      opacity: 0; animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; animation-delay: var(--d, 0ms);
+    }
+    .lineup-row.headliner { background: var(--ink); color: #FFFFFF; box-shadow: 5px 5px 0 var(--lime); }
+    .lineup-rank { font-family: var(--font-black); font-size: 20px; min-width: 30px; color: var(--pink); }
+    .lineup-row.headliner .lineup-rank { color: var(--lime); }
+    .lineup-main { flex: 1; min-width: 0; }
+    .lineup-name { font-family: var(--font-black); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lineup-meta { font-family: var(--font-mono); font-size: 11px; opacity: 0.72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .lineup-badge { font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; background: var(--lime); color: var(--ink); padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--ink); flex-shrink: 0; }
+    .lineup-priv { font-size: 9px; background: var(--lavender); color: var(--ink); padding: 2px 5px; border-radius: 4px; margin-left: 4px; }
+
+    /* ---- SLIDE 7: CRIME-SCENE RED COMMIT CONFESSIONS DOSSIER ---- */
+    .slide-s7 {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+    .dossier-paper {
+      position: relative;
+      background: #FBFBF5;
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 20px 18px;
+      border-radius: 6px;
+      transform: rotate(-1deg);
+      font-family: var(--font-mono);
+    }
+    .stamp-slam {
+      position: absolute;
+      top: -16px;
+      right: 12px;
+      border: 3px solid var(--red);
+      color: var(--red);
+      background: #FBFBF5;
+      font-family: var(--font-black);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      padding: 5px 12px;
+      border-radius: 6px;
+      opacity: 0;
+      animation: slamSticker 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s forwards;
+    }
+    .dossier-roast { font-family: var(--font-display); font-weight: 800; font-size: 17px; line-height: 1.3; margin-bottom: 14px; border-bottom: 2px dashed rgba(10,10,12,0.28); padding-bottom: 12px; }
+    .dossier-list { display: flex; flex-direction: column; gap: 10px; }
+    .dossier-item { opacity: 0; animation: popIn 0.45s ease forwards; animation-delay: var(--d, 0ms); }
+    .dossier-tag { font-size: 10px; font-weight: 800; color: var(--red); letter-spacing: 0.14em; }
+    .dossier-val { font-size: 13px; font-weight: 700; margin-top: 2px; line-height: 1.35; }
+    .evidence-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .ev-pill { background: var(--ink); color: var(--lime); padding: 12px; border-radius: 14px; border: 2px solid #FFFFFF; min-width: 0; }
+    .ev-pill small { display: block; font-family: var(--font-mono); font-size: 9.5px; color: #B4B4CC; letter-spacing: 0.1em; }
+    .ev-pill strong { display: block; font-family: var(--font-mono); font-size: 14px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---- SLIDE 8: ELECTRIC COBALT + AURA FINALE ---- */
+    .slide-s8 {
+      background: radial-gradient(circle at 20% 20%, #7B2CBF 0%, #2A52FF 48%, #090912 100%);
+      color: #FFFFFF;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+    .aura-orb {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(200,255,46,0.65) 0%, rgba(255,69,168,0.45) 55%, transparent 72%);
+      filter: blur(28px);
+      animation: floatOrb 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .s8-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(10, 10, 14, 0.72);
+      backdrop-filter: blur(16px);
+      border: 2.5px solid var(--lime);
+      border-radius: 28px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      width: 100%;
+    }
+    .s8-title { font-family: var(--font-black); font-size: clamp(2rem, 8vw, 2.9rem); line-height: 1; color: var(--lime); letter-spacing: -0.04em; margin: 10px 0; }
+    .s8-haiku { font-family: var(--font-mono); font-size: 12.5px; color: #D4D4E8; line-height: 1.65; margin: 14px 0 18px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.22); }
+    .s8-cta {
+      width: 100%; border: none; border-radius: 999px; background: var(--lime); color: var(--ink);
+      font-family: var(--font-black); font-size: 16px; padding: 15px 24px; cursor: pointer;
+      box-shadow: 4px 4px 0 var(--pink);
+    }
+
+    /* Bottom Floating Story Controls */
+    .story-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 18px 18px;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(0deg, rgba(0,0,0,0.45) 0%, transparent 100%);
+    }
+    .s-nav-btn {
+      background: rgba(10,10,12,0.68);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255,255,255,0.3);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .s-nav-btn.primary { background: var(--lime); color: var(--ink); border-color: var(--ink); }
+    .s-count { font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; color: #FFFFFF; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+
+    .site-footer { max-width: 1240px; margin: 0 auto; padding: 24px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(24px); background: var(--ink); color: var(--lime); border: 2px solid var(--lime); font-family: var(--font-mono); font-size: 13px; font-weight: 800; padding: 10px 22px; border-radius: 999px; opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 250; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <header class="topnav">
-    <div class="brand-lockup">
+    <a class="brand-lockup" href="${hosted ? "/" : "#top"}">
       <span class="brand-badge">GW</span>
       <span>GitHub Wrap</span>
       <span class="brand-year">${year}</span>
-    </div>
+    </a>
     <div class="nav-links">
       <button class="nav-link" id="topStoryBtn">WATCH STORY →</button>
       <a class="nav-link" href="#cards">CARDS</a>
-      <a class="nav-link" href="#summary">STATS</a>
+      ${hosted ? `<a class="nav-link" href="/">GET YOURS →</a>` : `<a class="nav-link" href="#summary">STATS</a>`}
+      ${hosted && authEnabled && !viewerLogin ? `<a class="nav-link" href="/api/auth/login">SIGN IN</a>` : ""}
+      ${hosted && viewerLogin ? `<a class="nav-link" href="/api/auth/logout">@${esc(viewerLogin)} (OUT)</a>` : ""}
     </div>
   </header>
 
   <!-- Hero Profile Banner -->
-  <section class="hero">
+  <section class="hero" id="top">
     <div class="hero-avatar">${avatarHtml}</div>
-    <div class="hero-eyebrow">GITHUB WRAP ${year}</div>
+    <div class="hero-eyebrow">GITHUB WRAP ${year}${data.privacyMode === "anonymized-private" && totals.restrictedContributions > 0 ? " · INCLUDES PRIVATE STATS" : ""}</div>
     <h1>@${esc(user.login)}'s ${year} in code</h1>
     <p class="hero-meta">${esc(arch.percentileLabel)} · ${esc(arch.title)} · mostly ${esc(topLang)}</p>
 
@@ -794,7 +953,7 @@ export function renderWrappedHtml(data, persona, posterMap) {
     </div>
 
     <div class="cta-row">
-      <button class="pill-btn solid" id="openStoryBtn">Watch @${esc(user.login)}'s story →</button>
+      <button class="pill-btn solid" id="openStoryBtn">▶ Watch @${esc(user.login)}'s story →</button>
       <a class="pill-btn outline" href="#cards">Download the cards ↓</a>
     </div>
   </section>
@@ -814,7 +973,6 @@ export function renderWrappedHtml(data, persona, posterMap) {
     <div class="ratio-caption" id="ratioCaption">1200 × 1500 px · X, LinkedIn, Bluesky & Instagram feeds</div>
 
     <div class="card-gallery">
-      <!-- Card 1: Festival Bento -->
       <div class="gallery-item" data-card="bento">
         <div class="card-preview" id="preview-bento"></div>
         <div class="card-label" id="label-bento">BENTO · FESTIVAL ON INK</div>
@@ -829,7 +987,6 @@ export function renderWrappedHtml(data, persona, posterMap) {
         </div>
       </div>
 
-      <!-- Card 2: Headline Ink -->
       <div class="gallery-item" data-card="neon">
         <div class="card-preview" id="preview-neon"></div>
         <div class="card-label" id="label-neon">HEADLINE · INK × LIME</div>
@@ -844,7 +1001,6 @@ export function renderWrappedHtml(data, persona, posterMap) {
         </div>
       </div>
 
-      <!-- Card 3: Swiss Editorial Print -->
       <div class="gallery-item" data-card="swiss">
         <div class="card-preview" id="preview-swiss"></div>
         <div class="card-label">SWISS · ARCHIVAL PRINT</div>
@@ -857,7 +1013,6 @@ export function renderWrappedHtml(data, persona, posterMap) {
         </div>
       </div>
 
-      <!-- Card 4: Terminal Receipt -->
       <div class="gallery-item" data-card="receipt">
         <div class="card-preview" id="preview-receipt"></div>
         <div class="card-label">RECEIPT · THERMAL SLIP</div>
@@ -876,15 +1031,16 @@ export function renderWrappedHtml(data, persona, posterMap) {
   <section class="section">
     <div class="section-head">
       <h2>Share or embed anywhere</h2>
-      <p>Drop the wide card in your GitHub Profile README, or grab your AI-written launch caption.</p>
+      <p>${hosted ? "Live SVG card endpoint — paste into your GitHub Profile README, blog, or portfolio." : "Drop the wide card in your GitHub Profile README, or grab your launch caption."}</p>
     </div>
 
     <div class="embed-box">
       <div class="wide-preview" id="widePreview"></div>
       <div class="snippet-tabs">
-        <button class="tab-pill active" data-snippet="x">X / Twitter Post</button>
-        <button class="tab-pill" data-snippet="linkedin">LinkedIn Post</button>
-        <button class="tab-pill" data-snippet="readme">README (Markdown)</button>
+        <button class="tab-pill active" data-snippet="readme">README (Markdown)</button>
+        <button class="tab-pill" data-snippet="html">HTML</button>
+        <button class="tab-pill" data-snippet="x">X / Twitter</button>
+        <button class="tab-pill" data-snippet="linkedin">LinkedIn</button>
       </div>
       <div class="code-pill">
         <code id="snippetText"></code>
@@ -894,7 +1050,7 @@ export function renderWrappedHtml(data, persona, posterMap) {
     </div>
   </section>
 
-  <!-- Plaintext Summary + Coding Eras + Haiku -->
+  <!-- Plaintext Summary + Coding Eras -->
   <section class="section" id="summary">
     <div class="summary-grid">
       <div>
@@ -917,136 +1073,196 @@ export function renderWrappedHtml(data, persona, posterMap) {
           <h2>Your ${year} Coding Eras</h2>
           <p>Quarterly chapters synthesized from your actual repo and language shifts.</p>
         </div>
-        <div class="eras-grid">${erasHtml}</div>
-      </div>
-
-      <div class="haiku-banner">
-        <div class="eyebrow">AI CREATIVE DIRECTOR // YEAR HAIKU</div>
-        <div class="lines">${(persona.haiku || []).map((l) => `<div>${esc(l)}</div>`).join("")}</div>
-        <div class="roast">“${esc(persona.commitRoast || "")}”</div>
+        <div class="eras-grid">${hubErasHtml}</div>
       </div>
     </div>
   </section>
 
+  ${
+    hosted
+      ? `<section class="cta-banner">
+    <div class="eyebrow">FREE · INSTANT · OPEN SOURCE</div>
+    <h2>Get your GitHub Wrap ${year}</h2>
+    <form class="unwrap-form" id="unwrapForm" action="/u" method="GET">
+      <input type="text" name="user" placeholder="@github-username" required autocomplete="off" />
+      <button type="submit">Unwrap ${year} →</button>
+    </form>
+    ${authEnabled ? `<a class="auth-link" href="/api/auth/login">Or sign in with GitHub to include private contributions →</a>` : `<div style="font-family:var(--font-mono); font-size:12px; color:#9A9AB4;">Want private stats too? Run locally via the github-wrap CLI or Agent Skill.</div>`}
+  </section>`
+      : ""
+  }
+
   <footer class="site-footer">
-    <span>GITHUB WRAP ${year} · LOCAL-FIRST OPEN SOURCE</span>
+    <span>GITHUB WRAP ${year} · OPEN SOURCE CLI + AGENT SKILL</span>
     <span>github.com/${esc(user.login)}</span>
   </footer>
 
-  <!-- Fullscreen 8-Slide Interactive Story Player Modal -->
+  <!-- Fullscreen Kinetic 8-Slide Story Player Modal -->
   <div class="story-modal" id="storyModal" aria-hidden="true">
-    <div class="story-inner">
-      <div class="story-top">
+    <div class="story-shell" id="storyShell">
+      <div class="story-grain"></div>
+      <canvas id="confettiCanvas"></canvas>
+
+      <div class="story-chrome">
         <div class="progress-bar">
           ${Array.from({ length: 8 }, (_, i) => `<div class="prog-seg ${i === 0 ? "active" : ""}" data-goto="${i}"><div class="fill"></div></div>`).join("")}
         </div>
-        <button class="close-story" id="closeStoryBtn">✕ Close</button>
+        <div class="chrome-row">
+          <div class="chrome-user">@${esc(user.login)} · WRAP ${year}</div>
+          <div class="chrome-btns">
+            <button class="chrome-btn" id="pauseBtn">❚❚</button>
+            <button class="chrome-btn" id="closeStoryBtn">✕</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Slide 1 -->
-      <section class="slide active" data-slide="0">
-        <div style="text-align:center; margin:auto; display:flex; flex-direction:column; align-items:center; gap:16px;">
-          <span class="s-eyebrow">${esc(persona.headline?.eyebrow || `YOUR ${year} IN CODE`)}</span>
-          <div class="hero-avatar" style="border-color:var(--lime); box-shadow:0 0 0 4px rgba(200,255,46,0.2);">${avatarHtml}</div>
-          <div class="s-title">${esc(user.name)}</div>
-          <div style="font-family:var(--font-mono); color:var(--lime); font-weight:700;">@${esc(user.login)} · ${esc(arch.badge)}</div>
-          <p class="s-lead">${esc(persona.headline?.opener || "")}</p>
+      <div class="tap-zone left" id="tapLeft" title="Previous slide"></div>
+      <div class="tap-zone right" id="tapRight" title="Next slide"></div>
+
+      <!-- SLIDE 1: ACID LIME MARQUEE OPENER -->
+      <section class="slide slide-s1 active" data-slide="0">
+        <div class="marquee-band top"><span class="marquee-track">GITHUB WRAP ${year} ✦ YEAR IN CODE ✦ NO MERCY ✦ GITHUB WRAP ${year} ✦ YEAR IN CODE ✦ NO MERCY ✦ GITHUB WRAP ${year} ✦ </span></div>
+        <div class="s1-avatar anim-pop" style="--d:60ms">${avatarHtml}</div>
+        <div class="s1-sticker anim-pop" style="--d:160ms">${esc(arch.badge)}</div>
+        <h2 class="s1-title anim-pop" style="--d:240ms">${esc(user.name)}</h2>
+        <p class="s1-lead anim-pop" style="--d:340ms">${esc(persona.headline?.opener || `Let's unpack what you actually shipped in ${year}.`)}</p>
+        <div class="marquee-band bottom"><span class="marquee-track">@${esc(user.login.toUpperCase())} ✦ ${esc(topLang.toUpperCase())} ✦ ${fmtNum(totals.contributions)} CONTRIBUTIONS ✦ @${esc(user.login.toUpperCase())} ✦ ${esc(topLang.toUpperCase())} ✦ </span></div>
+      </section>
+
+      <!-- SLIDE 2: INK × NEON SLAM COUNTER + FLYING CANDY STICKERS -->
+      <section class="slide slide-s2" data-slide="1">
+        <div class="bg-watermark">${year}</div>
+        <div>
+          <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:800; color:var(--pink); letter-spacing:0.16em;">01 // DAMAGE REPORT</div>
+          <div class="s2-giant anim-pop" id="countUpTotal" data-target="${totals.contributions}">0</div>
+          <div class="s2-sub anim-pop" style="--d:160ms">contributions shipped.</div>
+          <p class="anim-pop" style="--d:240ms; font-family:var(--font-mono); font-size:12.5px; color:#A8A8C0; margin-top:8px;">${esc(persona.headline?.subline || "")}</p>
+        </div>
+        <div class="sticker-deck">
+          <div class="pop-tile anim-pop" style="background:var(--pink); --r:-2deg; --d:260ms">
+            <div class="pl">ACTIVE DAYS</div>
+            <div class="pv">${cal.activeDays}</div>
+            <div class="ps">${cal.activePercent}% of ${year}</div>
+          </div>
+          <div class="pop-tile anim-pop" style="background:var(--lavender); --r:1.8deg; --d:340ms">
+            <div class="pl">BUSIEST DAY</div>
+            <div class="pv">${fmtNum(cal.busiestDay?.count || 0)}</div>
+            <div class="ps">${esc(formatDateShort(cal.busiestDay?.date))}</div>
+          </div>
+          <div class="pop-tile anim-pop" style="background:var(--orange); --r:1.4deg; --d:420ms">
+            <div class="pl">PRS / REVIEWS</div>
+            <div class="pv">${fmtNum(totals.pullRequests)}/${fmtNum(totals.prReviews)}</div>
+            <div class="ps">merged & reviewed</div>
+          </div>
+          <div class="pop-tile anim-pop" style="background:var(--lime); --r:-1.6deg; --d:500ms">
+            <div class="pl">ACTIVE REPOS</div>
+            <div class="pv">${fmtNum(totals.activeRepos)}</div>
+            <div class="ps">★ ${fmtNum(totals.starsOnActiveRepos || totals.totalStars)} earned</div>
+          </div>
         </div>
       </section>
 
-      <!-- Slide 2 -->
-      <section class="slide" data-slide="1">
+      <!-- SLIDE 3: ELECTRIC TANGERINE CODING RHYTHM -->
+      <section class="slide slide-s3" data-slide="2">
         <div>
-          <span class="s-eyebrow">01 // THE HEADLINE NUMBERS</span>
-          <div class="s-giant" style="margin-top:14px;">${fmtNum(totals.contributions)}</div>
-          <div class="s-title">contributions shipped in ${year}.</div>
-          <p class="s-lead">${esc(persona.headline?.subline || "")}</p>
+          <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:800; letter-spacing:0.16em;">02 // BIOLOGICAL CLOCK</div>
+          <h2 style="font-family:var(--font-black); font-size:2.1rem; line-height:1; letter-spacing:-0.04em; margin-top:6px;">Peak power hit at</h2>
+          <div class="s3-clock-badge anim-pop" style="--d:120ms">
+            <strong>${esc(formatHour12(commits.peakHour ?? 1))}</strong>
+            <span>${esc((commits.chronotype || "BUILDER").toUpperCase())}</span>
+          </div>
         </div>
-        <div class="s-kpis">
-          <div class="s-kpi"><div class="kl">ACTIVE DAYS</div><div class="kv">${cal.activeDays}</div><div class="ks">${cal.activePercent}% of year</div></div>
-          <div class="s-kpi"><div class="kl">COMMITS</div><div class="kv">${fmtNum(totals.commits)}</div><div class="ks">${totals.activeRepos} active repos</div></div>
-          <div class="s-kpi"><div class="kl">PRS / REVIEWS</div><div class="kv">${fmtNum(totals.pullRequests)} / ${fmtNum(totals.prReviews)}</div><div class="ks">team velocity</div></div>
-          <div class="s-kpi"><div class="kl">BUSIEST DAY</div><div class="kv">${fmtNum(cal.busiestDay?.count || 0)}</div><div class="ks">${esc(formatDateShort(cal.busiestDay?.date))}</div></div>
-        </div>
-      </section>
 
-      <!-- Slide 3 -->
-      <section class="slide" data-slide="2">
-        <div>
-          <span class="s-eyebrow">02 // YOUR CODING RHYTHM</span>
-          <div class="s-title">Peak power hit at ${esc(formatHour12(commits.peakHour ?? 1))} — classic ${esc(commits.chronotype || "Builder")}.</div>
+        <div class="s3-panel anim-pop" style="--d:220ms">
+          <div class="s3-panel-lbl">52-WEEK HEATMAP · ${cal.longestStreak?.days || 0}D STREAK</div>
+          <div class="hm-wrap">${heatCellsHtml}</div>
         </div>
-        <div class="hm-wrap">${heatCellsHtml}</div>
-        <div class="rhythm-grid">
-          <div class="chart-box">
-            <div class="s-eyebrow">WEEKDAY CADENCE · PEAK ${esc((cal.busiestWeekday?.day || "WED").toUpperCase())}</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="s3-panel anim-pop" style="--d:320ms">
+            <div class="s3-panel-lbl">PEAK: ${esc((cal.busiestWeekday?.day || "TUE").toUpperCase())}</div>
             <div class="weekday-bars">${weekdayBarsHtml}</div>
           </div>
-          <div class="chart-box">
-            <div class="s-eyebrow">24-HOUR CLOCK · ${cal.longestStreak?.days || 0}D STREAK</div>
+          <div class="s3-panel anim-pop" style="--d:400ms">
+            <div class="s3-panel-lbl">24H PULSE</div>
             <div class="hourly-bars">${hourlyBarsHtml}</div>
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9px; font-weight:800; margin-top:6px;"><span>00</span><span>12</span><span>23</span></div>
           </div>
         </div>
       </section>
 
-      <!-- Slide 4 -->
-      <section class="slide" data-slide="3">
+      <!-- SLIDE 4: HOT PINK BRUTALIST LANGUAGE DNA -->
+      <section class="slide slide-s4" data-slide="3">
         <div>
-          <span class="s-eyebrow">03 // LANGUAGE DNA</span>
-          <div class="s-title">${esc(topLang)} led the stack at ${data.languages?.[0]?.percent || 100}%.</div>
-          <p class="s-lead">Weighted across the repositories you actively shipped to in ${year}.</p>
+          <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:800; letter-spacing:0.16em;">03 // LANGUAGE DNA</div>
+          <h2 class="s4-hero anim-pop">${esc(topLang)} ran your ${year}.</h2>
+          <p class="anim-pop" style="--d:120ms; font-family:var(--font-mono); font-size:12px; font-weight:700; margin-top:6px;">${data.languages?.[0]?.percent || 100}% of your active codebase gravity.</p>
         </div>
-        <div class="lang-list">${languagesHtml}</div>
+        <div class="brut-lang-list">${languagesHtml}</div>
       </section>
 
-      <!-- Slide 5 -->
-      <section class="slide" data-slide="4">
+      <!-- SLIDE 5: RISOGRAPH ZINE ERAS -->
+      <section class="slide slide-s5" data-slide="4">
         <div>
-          <span class="s-eyebrow">04 // QUARTERLY CODING ERAS</span>
-          <div class="s-title">Four seasons. One trajectory.</div>
+          <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:800; color:var(--red); letter-spacing:0.16em;">04 // SEASONAL EVOLUTION</div>
+          <h2 style="font-family:var(--font-black); font-size:2.2rem; line-height:0.98; letter-spacing:-0.04em; margin-top:6px;">Your 4 Coding Eras.</h2>
         </div>
-        <div class="eras-grid" style="color:var(--ink);">${erasHtml}</div>
+        <div class="zine-grid">${storyErasHtml}</div>
       </section>
 
-      <!-- Slide 6 -->
-      <section class="slide" data-slide="5">
+      <!-- SLIDE 6: COMMIT GREEN FESTIVAL LINEUP -->
+      <section class="slide slide-s6" data-slide="5">
         <div>
-          <span class="s-eyebrow">05 // TOP REPOSITORIES</span>
-          <div class="s-title">Where your commits actually landed.</div>
+          <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:800; letter-spacing:0.16em;">05 // FESTIVAL LINEUP</div>
+          <h2 style="font-family:var(--font-black); font-size:2.15rem; line-height:0.98; letter-spacing:-0.04em; margin-top:6px;">Top Repos of ${year}</h2>
         </div>
-        <div class="repo-list">${reposHtml}</div>
+        <div class="lineup-list">${lineupReposHtml}</div>
       </section>
 
-      <!-- Slide 7 -->
-      <section class="slide" data-slide="6">
+      <!-- SLIDE 7: CRIME-SCENE RED COMMIT CONFESSIONS -->
+      <section class="slide slide-s7" data-slide="6">
         <div>
-          <span class="s-eyebrow">06 // COMMIT CONFESSIONS</span>
-          <div class="s-title">We read your git log so you didn't have to.</div>
-          <p class="s-lead" style="color:#FFFFFF;">“${esc(persona.commitRoast || "")}”</p>
+          <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:800; color:var(--lime); letter-spacing:0.16em;">06 // GIT LOG CONFESSIONS</div>
+          <h2 style="font-family:var(--font-black); font-size:2.1rem; line-height:0.98; letter-spacing:-0.04em; margin-top:6px;">Caught in 4K.</h2>
         </div>
-        <div class="awards-grid">${awardsHtml}</div>
-        <div class="s-kpis">
-          <div class="s-kpi"><div class="kl">FEAT : FIX RATIO</div><div class="kv">${commits.featFixRatio ?? 1}x</div><div class="ks">${commits.conventionalPercent || 0}% conventional</div></div>
-          <div class="s-kpi"><div class="kl">SHORTEST COMMIT</div><div class="kv" style="font-size:1.3rem; font-family:var(--font-mono);">"${esc(commits.shortestCommit?.message || "wip")}"</div><div class="ks">${esc(commits.shortestCommit?.repo || "")}</div></div>
-          <div class="s-kpi"><div class="kl">LATEST NIGHT PUSH</div><div class="kv" style="font-size:1.45rem;">${esc(commits.latestNightCommit?.time || "01:00")}</div><div class="ks">${esc((commits.latestNightCommit?.message || "").slice(0, 34))}</div></div>
+
+        <div class="dossier-paper anim-pop" style="--d:120ms">
+          <div class="stamp-slam">${commits.featFixRatio ?? 1}× BUILDER</div>
+          <div class="dossier-roast">“${esc(persona.commitRoast || "Clean commits by day, chaos by night.")}”</div>
+          <div class="dossier-list">${dossierAwardsHtml}</div>
+        </div>
+
+        <div class="evidence-strip anim-pop" style="--d:320ms">
+          <div class="ev-pill">
+            <small>SHORTEST COMMIT</small>
+            <strong>"${esc(commits.shortestCommit?.message || "wip")}"</strong>
+          </div>
+          <div class="ev-pill">
+            <small>LATEST NIGHT PUSH</small>
+            <strong>${esc(commits.latestNightCommit?.time || "01:00")} · ${esc(commits.latestNightCommit?.repo || "")}</strong>
+          </div>
         </div>
       </section>
 
-      <!-- Slide 8 -->
-      <section class="slide" data-slide="7">
-        <div style="text-align:center; margin:auto; display:flex; flex-direction:column; align-items:center; gap:16px;">
-          <span class="s-eyebrow">07 // YOUR DEVELOPER ARCHETYPE</span>
-          <div class="s-title" style="color:var(--lime);">${esc(arch.title)}</div>
-          <p class="s-lead">${esc(arch.tagline)}</p>
-          <div style="font-family:var(--font-mono); color:var(--pink); font-weight:800;">AURA: ${esc(arch.aura?.vibe || "")} · ${esc(arch.percentileLabel)}</div>
-          <button class="s-btn primary" id="storyToCardsBtn" style="margin-top:8px; padding:14px 28px;">Download My Posters →</button>
+      <!-- SLIDE 8: HOLOGRAPHIC AURA + CONFETTI FINALE -->
+      <section class="slide slide-s8" data-slide="7">
+        <div class="aura-orb"></div>
+        <div class="s8-card anim-pop" style="--d:80ms">
+          <div style="font-family:var(--font-mono); font-size:11px; font-weight:800; color:var(--pink); letter-spacing:0.16em;">YOUR ${year} ARCHETYPE</div>
+          <div class="s8-title">${esc(arch.title)}</div>
+          <p style="font-family:var(--font-display); font-size:15.5px; color:#E4E4F2; line-height:1.4;">${esc(arch.tagline)}</p>
+          <div style="display:inline-block; margin-top:12px; font-family:var(--font-mono); font-size:11px; font-weight:800; background:rgba(255,69,168,0.22); border:1.5px solid var(--pink); color:#FFFFFF; padding:6px 14px; border-radius:999px;">
+            ✦ AURA: ${esc(arch.aura?.vibe || "High Velocity")} · ${esc(arch.percentileLabel)}
+          </div>
+          <div class="s8-haiku">${(persona.haiku || []).map((l) => `<div>${esc(l)}</div>`).join("")}</div>
+          <button class="s8-cta" id="storyToCardsBtn">Grab My 4 Posters →</button>
         </div>
       </section>
 
-      <div class="story-nav">
-        <button class="s-btn" id="prevSlideBtn">← Prev</button>
-        <span style="font-family:var(--font-mono); font-size:12px; color:#9A9AB4;" id="slideCounter">1 / 8 · Use ← → keys</span>
-        <button class="s-btn primary" id="nextSlideBtn">Next →</button>
+      <div class="story-footer">
+        <button class="s-nav-btn" id="prevSlideBtn">← Prev</button>
+        <span class="s-count" id="slideCounter">1 / 8</span>
+        <button class="s-nav-btn primary" id="nextSlideBtn">Next →</button>
       </div>
     </div>
   </div>
@@ -1059,9 +1275,10 @@ export function renderWrappedHtml(data, persona, posterMap) {
       login: user.login,
       year,
       snippets: {
+        readme: readmeSnippet,
+        html: htmlSnippet,
         x: persona.shareCopy?.x || "",
         linkedin: persona.shareCopy?.linkedin || "",
-        readme: readmeSnippet,
       },
     })};
 
@@ -1082,7 +1299,7 @@ export function renderWrappedHtml(data, persona, posterMap) {
 
     let currentRatio = "4x5";
     const activeSwatch = { bento: "ink", neon: "lime", swiss: "default", receipt: "default" };
-    let currentSnippet = "x";
+    let currentSnippet = "readme";
 
     const toast = document.getElementById("toast");
     function showToast(msg) {
@@ -1154,7 +1371,6 @@ export function renderWrappedHtml(data, persona, posterMap) {
       img.src = url;
     }
 
-    // Ratio toggles
     document.querySelectorAll("[data-ratio]").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentRatio = btn.getAttribute("data-ratio");
@@ -1163,7 +1379,6 @@ export function renderWrappedHtml(data, persona, posterMap) {
       });
     });
 
-    // Swatch toggles
     document.querySelectorAll("[data-swatch]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const [theme, sw] = btn.getAttribute("data-swatch").split(":");
@@ -1175,7 +1390,6 @@ export function renderWrappedHtml(data, persona, posterMap) {
       });
     });
 
-    // Per-card downloads
     document.querySelectorAll("[data-dl-png]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const theme = btn.getAttribute("data-dl-png");
@@ -1195,11 +1409,8 @@ export function renderWrappedHtml(data, persona, posterMap) {
       downloadPng(POSTERS[key], "github-wrap-" + META.login + "-" + META.year + "-" + key + ".png");
     });
 
-    // Snippet tabs
     const snippetEl = document.getElementById("snippetText");
-    function renderSnippet() {
-      snippetEl.textContent = META.snippets[currentSnippet] || "";
-    }
+    function renderSnippet() { snippetEl.textContent = META.snippets[currentSnippet] || ""; }
     document.querySelectorAll("[data-snippet]").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentSnippet = btn.getAttribute("data-snippet");
@@ -1211,45 +1422,160 @@ export function renderWrappedHtml(data, persona, posterMap) {
       try {
         await navigator.clipboard.writeText(META.snippets[currentSnippet] || "");
         showToast("Copied to clipboard!");
-      } catch {
-        showToast("Copy manually from box");
-      }
+      } catch { showToast("Copy manually from box"); }
     });
 
-    // Fullscreen Story Player
+    // Hosted username form redirect
+    const unwrapForm = document.getElementById("unwrapForm");
+    if (unwrapForm) {
+      unwrapForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = (unwrapForm.querySelector("input")?.value || "").trim().replace(/^@/, "");
+        if (raw) window.location.href = "/u/" + encodeURIComponent(raw);
+      });
+    }
+
+    // ---- Kinetic Story Player + Count-Up + Confetti ----
     const modal = document.getElementById("storyModal");
+    const shell = document.getElementById("storyShell");
     const slides = [...modal.querySelectorAll(".slide")];
     const segs = [...modal.querySelectorAll(".prog-seg")];
     const slideCounter = document.getElementById("slideCounter");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const confettiCanvas = document.getElementById("confettiCanvas");
+
     let currentSlide = 0;
+    let autoTimer = null;
+    let isPaused = false;
+    let confettiAnim = null;
+
+    function animateCountUp() {
+      const el = document.getElementById("countUpTotal");
+      if (!el) return;
+      const target = Number(el.getAttribute("data-target")) || 0;
+      const start = performance.now();
+      const dur = 900;
+      function tick(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString("en-US");
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function burstConfetti() {
+      if (!confettiCanvas) return;
+      const ctx = confettiCanvas.getContext("2d");
+      const rect = shell.getBoundingClientRect();
+      confettiCanvas.width = rect.width;
+      confettiCanvas.height = rect.height;
+      const colors = ["#C8FF2E", "#FF45A8", "#C4A7FF", "#FF6B1A", "#00F5D4", "#FFFFFF"];
+      const pieces = Array.from({ length: 75 }, () => ({
+        x: rect.width / 2 + (Math.random() - 0.5) * 140,
+        y: rect.height * 0.35,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 10 - 3,
+        size: 6 + Math.random() * 7,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1,
+      }));
+      cancelAnimationFrame(confettiAnim);
+      function frame() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let alive = false;
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vr;
+          p.life -= 0.012;
+          if (p.life > 0 && p.y < confettiCanvas.height + 20) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        }
+        if (alive) confettiAnim = requestAnimationFrame(frame);
+      }
+      confettiAnim = requestAnimationFrame(frame);
+    }
+
+    function scheduleAuto() {
+      clearTimeout(autoTimer);
+      if (isPaused || !modal.classList.contains("open") || currentSlide >= slides.length - 1) return;
+      autoTimer = setTimeout(() => goSlide(currentSlide + 1), 6500);
+    }
 
     function goSlide(idx) {
       currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
-      slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
-      segs.forEach((s, i) => {
-        s.classList.toggle("done", i < currentSlide);
-        s.classList.toggle("active", i === currentSlide);
+      slides.forEach((s, i) => {
+        s.classList.remove("active");
+        if (i === currentSlide) {
+          void s.offsetWidth; // restart CSS keyframe choreography
+          s.classList.add("active");
+        }
       });
-      slideCounter.textContent = (currentSlide + 1) + " / " + slides.length + " · Use ← → keys";
+      segs.forEach((s, i) => {
+        s.classList.remove("done", "active");
+        if (i < currentSlide) s.classList.add("done");
+        else if (i === currentSlide) {
+          void s.offsetWidth;
+          s.classList.add("active");
+        }
+      });
+      slideCounter.textContent = (currentSlide + 1) + " / " + slides.length;
       document.getElementById("prevSlideBtn").disabled = currentSlide === 0;
       document.getElementById("nextSlideBtn").textContent = currentSlide === slides.length - 1 ? "Replay ↺" : "Next →";
+
+      if (currentSlide === 1) animateCountUp();
+      if (currentSlide === slides.length - 1) burstConfetti();
+      else {
+        cancelAnimationFrame(confettiAnim);
+        confettiCanvas?.getContext("2d")?.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+      scheduleAuto();
     }
 
     function openStory() {
+      isPaused = false;
+      shell.classList.remove("paused");
+      pauseBtn.textContent = "❚❚";
       modal.classList.add("open");
       modal.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
       goSlide(0);
     }
     function closeStory() {
+      clearTimeout(autoTimer);
+      cancelAnimationFrame(confettiAnim);
       modal.classList.remove("open");
       modal.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
     }
 
+    pauseBtn.addEventListener("click", () => {
+      isPaused = !isPaused;
+      shell.classList.toggle("paused", isPaused);
+      pauseBtn.textContent = isPaused ? "▶" : "❚❚";
+      if (isPaused) clearTimeout(autoTimer);
+      else scheduleAuto();
+    });
+
     document.getElementById("openStoryBtn").addEventListener("click", openStory);
     document.getElementById("topStoryBtn").addEventListener("click", openStory);
     document.getElementById("closeStoryBtn").addEventListener("click", closeStory);
+    document.getElementById("tapLeft").addEventListener("click", () => goSlide(currentSlide - 1));
+    document.getElementById("tapRight").addEventListener("click", () => {
+      if (currentSlide < slides.length - 1) goSlide(currentSlide + 1);
+    });
     document.getElementById("storyToCardsBtn").addEventListener("click", () => {
       closeStory();
       document.getElementById("cards").scrollIntoView({ behavior: "smooth" });

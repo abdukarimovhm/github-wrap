@@ -858,24 +858,36 @@ async function fetchViaPublicREST(login, year, opts) {
   };
 }
 
-export async function runFetch(opts) {
-  let payload;
-  if (opts.demo) {
+export async function fetchGitHubData(opts = {}) {
+  const merged = {
+    user: null,
+    year: new Date().getFullYear(),
+    demo: false,
+    publicOnly: false,
+    anonymizePrivate: true,
+    includePrivateNames: false,
+    tzOffsetMinutes: -new Date().getTimezoneOffset(),
+    token: null,
+    skipCliToken: false,
+    ...opts,
+  };
+
+  if (merged.demo) {
     const demoPath = resolve(__dirname, "fixtures/demo-wrap-data.json");
-    payload = JSON.parse(readFileSync(demoPath, "utf8"));
-    payload.year = opts.year || payload.year;
-  } else {
-    const token = getAuthToken();
-    if (token) {
-      payload = await fetchViaGraphQL(opts.user, opts.year, token, opts);
-    } else {
-      console.warn(
-        "[github-wrap] No `gh` auth token or GITHUB_TOKEN found — using limited public REST fallback."
-      );
-      payload = await fetchViaPublicREST(opts.user, opts.year, opts);
-    }
+    const payload = JSON.parse(readFileSync(demoPath, "utf8"));
+    payload.year = merged.year || payload.year;
+    return payload;
   }
 
+  const token = merged.token || (merged.skipCliToken ? (process.env.GITHUB_TOKEN || process.env.GH_TOKEN || null) : getAuthToken());
+  if (token) {
+    return fetchViaGraphQL(merged.user, merged.year, token, merged);
+  }
+  return fetchViaPublicREST(merged.user, merged.year, merged);
+}
+
+export async function runFetch(opts) {
+  const payload = await fetchGitHubData(opts);
   const outPath = resolve(
     opts.out || `./output/${payload.user.login}-${payload.year}/wrap-data.json`
   );
