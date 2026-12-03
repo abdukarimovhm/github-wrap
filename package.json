@@ -1,0 +1,28 @@
+{
+  "name": "github-wrap",
+  "version": "1.0.0",
+  "description": "Spotify Wrapped for GitHub — interactive story deck + museum-grade SVG/PNG posters in Neon Pop, Swiss Editorial Print, and Terminal Receipt themes, packaged as a zero-dependency CLI and universal Agent Skill.",
+  "type": "module",
+  "bin": {
+    "github-wrap": "./skills/github-wrap/scripts/cli.mjs"
+  },
+  "scripts": {
+    "demo": "node skills/github-wrap/scripts/cli.mjs demo",
+    "fetch": "node skills/github-wrap/scripts/cli.mjs fetch",
+    "build": "node skills/github-wrap/scripts/cli.mjs build",
+    "render": "node skills/github-wrap/scripts/cli.mjs render"
+  },
+  "keywords": [
+    "github-wrapped",
+    "spotify-wrapped",
+    "developer-stats",
+    "agent-skill",
+    "poster-generator",
+    "svg",
+    "year-in-code"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

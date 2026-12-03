@@ -1,0 +1,259 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-03T07:00:00.000Z",
+  "source": "demo-fixture",
+  "year": 2026,
+  "privacyMode": "anonymized-private",
+  "user": {
+    "login": "novadev",
+    "name": "Nova Kim",
+    "bio": "Building fast local-first dev tools, creative agents, and weird compilers.",
+    "company": "@open-lab",
+    "location": "Seoul / San Francisco",
+    "avatarUrl": "",
+    "avatarDataUri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzdCMkNCRiIvPjxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjRkYyRTkzIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRDRGRjAwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHJ4PSIxMjgiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMDQiIHI9IjQ0IiBmaWxsPSIjMEEwQTBGIi8+PHBhdGggZD0iTTU2IDIxOGMxNi00MiA0NC02NCA3Mi02NHM1NiAyMiA3MiA2NHoiIGZpbGw9IiMwQTBBMEYiLz48Y2lyY2xlIGN4PSIxMTMiIGN5PSIxMDAiIHI9IjYiIGZpbGw9IiNENEZGMDAiLz48Y2lyY2xlIGN4PSIxNDMiIGN5PSIxMDAiIHI9IjYiIGZpbGw9IiNENEZGMDAiLz48L3N2Zz4=",
+    "followers": 1420,
+    "following": 184,
+    "accountCreatedYear": 2019
+  },
+  "totals": {
+    "contributions": 2184,
+    "commits": 1762,
+    "pullRequests": 194,
+    "prReviews": 168,
+    "issues": 60,
+    "reposCreated": 14,
+    "restrictedContributions": 412,
+    "activeRepos": 19,
+    "starsOnActiveRepos": 1248,
+    "totalStars": 2890
+  },
+  "calendar": {
+    "totalDaysTracked": 337,
+    "activeDays": 286,
+    "activePercent": 85,
+    "longestStreak": {
+      "days": 37,
+      "startDate": "2026-07-08",
+      "endDate": "2026-08-13"
+    },
+    "currentStreak": 12,
+    "busiestDay": {
+      "date": "2026-08-04",
+      "count": 46
+    },
+    "busiestWeekday": {
+      "day": "Wed",
+      "count": 412
+    },
+    "busiestMonth": {
+      "month": 8,
+      "label": "Aug",
+      "count": 318
+    },
+    "weekendPercent": 24,
+    "weekdays": [
+      { "day": "Sun", "count": 248 },
+      { "day": "Mon", "count": 310 },
+      { "day": "Tue", "count": 356 },
+      { "day": "Wed", "count": 412 },
+      { "day": "Thu", "count": 338 },
+      { "day": "Fri", "count": 244 },
+      { "day": "Sat", "count": 276 }
+    ],
+    "months": [
+      { "month": 1, "label": "Jan", "count": 142 },
+      { "month": 2, "label": "Feb", "count": 168 },
+      { "month": 3, "label": "Mar", "count": 195 },
+      { "month": 4, "label": "Apr", "count": 154 },
+      { "month": 5, "label": "May", "count": 212 },
+      { "month": 6, "label": "Jun", "count": 186 },
+      { "month": 7, "label": "Jul", "count": 274 },
+      { "month": 8, "label": "Aug", "count": 318 },
+      { "month": 9, "label": "Sep", "count": 162 },
+      { "month": 10, "label": "Oct", "count": 198 },
+      { "month": 11, "label": "Nov", "count": 146 },
+      { "month": 12, "label": "Dec", "count": 29 }
+    ],
+    "heatmapWeeks": [
+      [0,3,5,2,6,4,1],[2,6,8,4,3,2,0],[1,4,7,9,5,3,2],[0,5,6,8,4,2,3],
+      [3,7,4,6,8,5,1],[2,5,9,7,6,3,0],[1,6,8,11,5,4,2],[4,8,6,9,7,2,3],
+      [2,4,7,10,6,5,1],[0,3,5,8,7,4,2],[1,6,9,6,4,2,0],[3,7,11,8,5,3,2],
+      [2,5,6,4,7,3,1],[0,4,8,7,5,2,0],[1,3,6,5,4,3,2],[2,6,9,8,6,4,1],
+      [4,7,10,12,8,5,3],[3,8,9,11,7,4,2],[1,6,8,14,6,3,1],[2,5,7,9,8,4,3],
+      [0,4,6,11,9,5,2],[3,7,8,10,6,4,1],[2,6,9,8,7,3,0],[1,5,7,9,6,4,2],
+      [4,8,11,13,9,5,3],[3,9,12,15,10,6,4],[5,11,14,18,12,7,4],[6,12,16,22,14,8,5],
+      [7,14,19,26,15,9,6],[8,16,24,46,18,11,7],[6,13,18,21,14,8,5],[5,11,15,19,11,6,4],
+      [3,8,10,12,8,4,2],[2,6,8,9,6,3,1],[1,4,6,8,5,2,0],[0,3,5,7,4,2,1],
+      [2,6,9,11,7,4,2],[3,8,12,14,9,5,3],[4,9,11,13,8,6,2],[2,7,10,12,7,4,1],
+      [1,5,8,9,6,3,2],[3,7,9,11,7,4,1],[2,6,8,10,6,3,0],[1,5,7,9,5,4,2],
+      [2,6,8,10,7,3,1],[3,7,9,12,6,4,2],[1,5,6,8,5,3,1],[2,4,7,8,6,2,1],
+      [1,3,5,6,4,2,0],[0,2,4,5,3,1,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]
+    ]
+  },
+  "languages": [
+    { "name": "TypeScript", "color": "#3178c6", "percent": 46, "repos": 11 },
+    { "name": "Python", "color": "#3572A5", "percent": 24, "repos": 6 },
+    { "name": "Rust", "color": "#dea584", "percent": 15, "repos": 3 },
+    { "name": "Go", "color": "#00ADD8", "percent": 9, "repos": 2 },
+    { "name": "Shell", "color": "#89e051", "percent": 6, "repos": 4 }
+  ],
+  "topRepos": [
+    {
+      "name": "github-wrap",
+      "fullName": "novadev/github-wrap",
+      "description": "Spotify Wrapped for GitHub — interactive story deck & art-directed poster generator",
+      "isPrivate": false,
+      "stars": 642,
+      "commits": 418,
+      "prs": 48,
+      "language": "TypeScript",
+      "languageColor": "#3178c6"
+    },
+    {
+      "name": "agent-loom",
+      "fullName": "novadev/agent-loom",
+      "description": "Local-first multi-agent workflow orchestrator with deterministic replay",
+      "isPrivate": false,
+      "stars": 389,
+      "commits": 324,
+      "prs": 41,
+      "language": "Python",
+      "languageColor": "#3572A5"
+    },
+    {
+      "name": "Project Obsidian",
+      "fullName": "private/project-obsidian",
+      "description": "Private repository (anonymized)",
+      "isPrivate": true,
+      "stars": 0,
+      "commits": 296,
+      "prs": 36,
+      "language": "Rust",
+      "languageColor": "#dea584"
+    },
+    {
+      "name": "shader-zine",
+      "fullName": "novadev/shader-zine",
+      "description": "Procedural risograph & WebGPU poster playground",
+      "isPrivate": false,
+      "stars": 164,
+      "commits": 182,
+      "prs": 22,
+      "language": "TypeScript",
+      "languageColor": "#3178c6"
+    },
+    {
+      "name": "tiny-kv",
+      "fullName": "novadev/tiny-kv",
+      "description": "Embeddable Raft-backed key-value engine in 900 lines of Go",
+      "isPrivate": false,
+      "stars": 53,
+      "commits": 118,
+      "prs": 14,
+      "language": "Go",
+      "languageColor": "#00ADD8"
+    }
+  ],
+  "commits": {
+    "sampledCommits": 240,
+    "hourly": [
+      { "hour": 0, "count": 26 },
+      { "hour": 1, "count": 34 },
+      { "hour": 2, "count": 19 },
+      { "hour": 3, "count": 7 },
+      { "hour": 4, "count": 2 },
+      { "hour": 5, "count": 0 },
+      { "hour": 6, "count": 1 },
+      { "hour": 7, "count": 2 },
+      { "hour": 8, "count": 4 },
+      { "hour": 9, "count": 8 },
+      { "hour": 10, "count": 12 },
+      { "hour": 11, "count": 14 },
+      { "hour": 12, "count": 9 },
+      { "hour": 13, "count": 11 },
+      { "hour": 14, "count": 15 },
+      { "hour": 15, "count": 18 },
+      { "hour": 16, "count": 16 },
+      { "hour": 17, "count": 11 },
+      { "hour": 18, "count": 6 },
+      { "hour": 19, "count": 4 },
+      { "hour": 20, "count": 5 },
+      { "hour": 21, "count": 8 },
+      { "hour": 22, "count": 12 },
+      { "hour": 23, "count": 20 }
+    ],
+    "peakHour": 1,
+    "peakHourLabel": "01:00",
+    "chronotype": "Night Owl",
+    "avgMessageLength": 36,
+    "conventionalPercent": 74,
+    "prefixes": {
+      "feat": 98,
+      "fix": 54,
+      "refactor": 32,
+      "chore": 21,
+      "docs": 18,
+      "test": 9,
+      "style": 4,
+      "perf": 2,
+      "wip": 2,
+      "other": 0
+    },
+    "featFixRatio": 1.81,
+    "shortestCommit": {
+      "repo": "shader-zine",
+      "message": "ok"
+    },
+    "longestCommit": {
+      "repo": "agent-loom",
+      "message": "refactor(scheduler): replace naive retry queue with deterministic exponential backoff & trace replay"
+    },
+    "latestNightCommit": {
+      "time": "02:47",
+      "date": "2026-08-04",
+      "repo": "github-wrap",
+      "message": "fix: stop SVG grain filter from eating Safari FPS (final final)"
+    },
+    "topWords": [
+      { "word": "poster", "count": 29 },
+      { "word": "agent", "count": 24 },
+      { "word": "layout", "count": 19 },
+      { "word": "svg", "count": 17 },
+      { "word": "stream", "count": 14 },
+      { "word": "theme", "count": 13 },
+      { "word": "cache", "count": 11 },
+      { "word": "types", "count": 10 }
+    ]
+  },
+  "quarters": [
+    {
+      "quarter": "Q1",
+      "months": "JAN – MAR",
+      "contributions": 505,
+      "topRepo": "agent-loom",
+      "topLanguage": "Python"
+    },
+    {
+      "quarter": "Q2",
+      "months": "APR – JUN",
+      "contributions": 552,
+      "topRepo": "Project Obsidian",
+      "topLanguage": "Rust"
+    },
+    {
+      "quarter": "Q3",
+      "months": "JUL – SEP",
+      "contributions": 754,
+      "topRepo": "github-wrap",
+      "topLanguage": "TypeScript"
+    },
+    {
+      "quarter": "Q4",
+      "months": "OCT – DEC",
+      "contributions": 373,
+      "topRepo": "shader-zine",
+      "topLanguage": "TypeScript"
+    }
+  ]
+}

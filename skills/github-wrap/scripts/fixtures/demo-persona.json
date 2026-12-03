@@ -1,0 +1,78 @@
+{
+  "archetype": {
+    "title": "The 1 AM Shipwright",
+    "badge": "NIGHT OWL // S-TIER",
+    "tagline": "Ships while the city sleeps and merges clean before morning standup.",
+    "aura": {
+      "name": "Acid Lime & Electric Violet",
+      "vibe": "Chaotic Precision",
+      "energy": "85% Active / 100% Unstoppable"
+    },
+    "codingAge": "Staff-Level Chaos",
+    "percentileLabel": "Top 2% Consistency"
+  },
+  "headline": {
+    "eyebrow": "YOUR 2026 IN CODE",
+    "opener": "You didn't just commit. You left a crater.",
+    "subline": "2,184 contributions across 286 active days — zero chill detected."
+  },
+  "eras": [
+    {
+      "quarter": "Q1",
+      "months": "JAN – MAR",
+      "title": "Agent Orchestration Fever",
+      "vibe": "Deep in Python building deterministic replay pipelines for agent-loom.",
+      "anchorRepo": "agent-loom",
+      "dominantLang": "Python"
+    },
+    {
+      "quarter": "Q2",
+      "months": "APR – JUN",
+      "title": "The Rust Stealth Era",
+      "vibe": "Went dark inside Project Obsidian fighting the borrow checker and winning.",
+      "anchorRepo": "Project Obsidian",
+      "dominantLang": "Rust"
+    },
+    {
+      "quarter": "Q3",
+      "months": "JUL – SEP",
+      "title": "Peak Velocity Summer",
+      "vibe": "A monstrous 37-day streak & 46 contributions on Aug 4 alone.",
+      "anchorRepo": "github-wrap",
+      "dominantLang": "TypeScript"
+    },
+    {
+      "quarter": "Q4",
+      "months": "OCT – DEC",
+      "title": "Creative Code & Polish",
+      "vibe": "Crafting procedural WebGPU shaders and wrapping the year in style.",
+      "anchorRepo": "shader-zine",
+      "dominantLang": "TypeScript"
+    }
+  ],
+  "superlatives": [
+    {
+      "label": "MOST LIKELY TO",
+      "value": "Push `(final final)` at 02:47 AM and still nail the release"
+    },
+    {
+      "label": "SIGNATURE MOVE",
+      "value": "1.81x more `feat:` than `fix:` — pure forward momentum"
+    },
+    {
+      "label": "PLOT TWIST",
+      "value": "Shortest commit was literally `ok` on shader-zine"
+    }
+  ],
+  "commitRoast": "74% conventional commits in daylight, 100% feral `(final final)` SVG debugging at 02:47 AM.",
+  "haiku": [
+    "One AM cursor,",
+    "Thirty-seven days unbroken —",
+    "Push main, close the lid."
+  ],
+  "receiptNote": "THANK YOU FOR SHIPPING. NO REFUNDS ON TECH DEBT.",
+  "shareCopy": {
+    "x": "My 2026 GitHub Wrap just dropped: 2,184 contributions, 37-day streak, peak coding hour 01:00 AM, and officially diagnosed as 'The 1 AM Shipwright' ⚡ Built locally with github-wrap",
+    "linkedin": "Wrapped up my 2026 in code: 2,184 contributions across 286 active days (85% of the year), led by TypeScript, Python, and Rust, with a 37-day summer shipping streak. Generated locally with the open-source github-wrap skill."
+  }
+}
