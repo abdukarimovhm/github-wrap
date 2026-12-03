@@ -122,7 +122,7 @@ function renderSwiss4x5(data, persona) {
   <!-- Right Top Identity Block -->
   <line x1="766" y1="120" x2="766" y2="372" stroke="#141413" stroke-width="1.2" />
   ${renderAvatar(user, { cx: 822, cy: 186, r: 36, ringColor: "#E63B2E", ringWidth: 3, bgColor: "#141413", textColor: "#F4EFE6", clipId: "swAv45" })}
-  <text x="876" y="180" font-family="${FONT_DISPLAY}" font-size="28" font-weight="800" fill="#141413">${esc(truncate(user.name, 18))}</text>
+  <text x="876" y="180" font-family="${FONT_DISPLAY}" font-size="${user.name.length > 15 ? 21 : 27}" font-weight="800" fill="#141413">${esc(truncate(user.name, 24))}</text>
   <text x="876" y="208" font-family="${FONT_MONO}" font-size="16" font-weight="700" fill="#1D3557">@${esc(user.login)}</text>
   <rect x="790" y="244" width="346" height="40" fill="#141413" />
   <text x="963" y="270" text-anchor="middle" font-family="${FONT_MONO}" font-size="14" font-weight="700" fill="#F4EFE6" letter-spacing="1.4">${esc(truncate(arch.badge, 24))}</text>
@@ -133,7 +133,7 @@ function renderSwiss4x5(data, persona) {
 
   <!-- Section 01: Archetype & Key KPIs -->
   <text x="64" y="406" font-family="${FONT_MONO}" font-size="13" font-weight="700" fill="#E63B2E" letter-spacing="1.5">01 // ARCHETYPE CLASSIFICATION</text>
-  <text x="64" y="476" font-family="${FONT_DISPLAY}" font-size="60" font-weight="900" fill="#141413" letter-spacing="-2">${esc(truncate(arch.title, 24))}</text>
+  <text x="64" y="472" font-family="${FONT_DISPLAY}" font-size="${arch.title.length > 19 ? 48 : 58}" font-weight="900" fill="#141413" letter-spacing="-1.8">${esc(truncate(arch.title, 25))}</text>
   <text x="64" y="514" font-family="${FONT_DISPLAY}" font-size="22" font-weight="500" fill="#3D3A34">${esc(taglineLines[0] || "")}</text>
   ${taglineLines[1] ? `<text x="64" y="544" font-family="${FONT_DISPLAY}" font-size="22" font-weight="500" fill="#3D3A34">${esc(taglineLines[1])}</text>` : ""}
 

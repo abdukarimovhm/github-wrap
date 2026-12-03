@@ -95,12 +95,12 @@ function renderHeadline4x5(data, persona, colorway = "lime") {
   <!-- Row 3 -->
   <rect x="64" y="918" width="522" height="176" rx="28" fill="none" stroke="${c.border}" stroke-width="2.5" />
   <text x="98" y="962" font-family="${FONT_MONO}" font-size="16" font-weight="800" fill="${c.accent}" letter-spacing="2">TOP LANGUAGE</text>
-  <text x="98" y="1054" font-family="${FONT_BLACK}" font-size="68" font-weight="900" fill="#FFFFFF" letter-spacing="-2">${esc(truncate(topLang, 12))}</text>
+  <text x="98" y="1050" font-family="${FONT_BLACK}" font-size="${topLang.length > 13 ? 38 : topLang.length > 9 ? 50 : 66}" font-weight="900" fill="#FFFFFF" letter-spacing="-1.5">${esc(truncate(topLang, 17))}</text>
   <text x="552" y="1050" text-anchor="end" font-family="${FONT_MONO}" font-size="22" font-weight="800" fill="${c.accent}">${data.languages?.[0]?.percent || 100}%</text>
 
   <rect x="614" y="918" width="522" height="176" rx="28" fill="${c.accent}" />
   <text x="648" y="962" font-family="${FONT_MONO}" font-size="16" font-weight="800" fill="${c.accentInk}" opacity="0.72" letter-spacing="2">ARCHETYPE</text>
-  <text x="648" y="1038" font-family="${FONT_BLACK}" font-size="44" font-weight="900" fill="${c.accentInk}" letter-spacing="-1.5">${esc(truncate(arch.title, 21))}</text>
+  <text x="648" y="1034" font-family="${FONT_BLACK}" font-size="${arch.title.length > 18 ? 34 : 42}" font-weight="900" fill="${c.accentInk}" letter-spacing="-1">${esc(truncate(arch.title, 24))}</text>
   <text x="648" y="1072" font-family="${FONT_MONO}" font-size="16" font-weight="700" fill="${c.accentInk}" opacity="0.8">${esc(truncate(arch.aura?.vibe || "", 28))}</text>
 
   <!-- Secondary Languages Line -->
