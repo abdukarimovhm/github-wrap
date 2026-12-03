@@ -251,8 +251,8 @@ function renderBento4x5(data, persona, colorway = "ink") {
   <!-- Row 4: Archetype Power Bar -->
   <rect x="64" y="996" width="1072" height="92" rx="24" fill="${pal.panelBg}" stroke="${pal.panelBorder}" stroke-width="2" />
   <text x="98" y="1034" font-family="${FONT_MONO}" font-size="14" font-weight="800" fill="${pal.muted}" letter-spacing="2">DEVELOPER ARCHETYPE</text>
-  <text x="98" y="1066" font-family="${FONT_MONO}" font-size="16" font-weight="700" fill="${pal.tiles.lime}">${esc(truncate(arch.tagline, 56))}</text>
-  <text x="1102" y="1054" text-anchor="end" font-family="${FONT_BLACK}" font-size="34" font-weight="900" fill="${pal.text}">${esc(truncate(arch.title, 22))}</text>
+  <text x="98" y="1066" font-family="${FONT_MONO}" font-size="15.5" font-weight="700" fill="${isLight ? "#0A0A0C" : pal.tiles.lime}">${esc(truncate(arch.tagline, 46))}</text>
+  <text x="1102" y="1054" text-anchor="end" font-family="${FONT_BLACK}" font-size="${arch.title.length > 19 ? 28 : 34}" font-weight="900" fill="${pal.text}">${esc(truncate(arch.title, 24))}</text>
 
   <!-- Row 5: Glowing 52-Week Contribution Matrix -->
   <rect x="64" y="1114" width="1072" height="278" rx="28" fill="${pal.panelBg}" stroke="${pal.panelBorder}" stroke-width="2" />
